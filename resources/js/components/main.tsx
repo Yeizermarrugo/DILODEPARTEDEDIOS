@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import '../../css/devocionalDetails.css';
 import '../../css/main-home.css';
 import { csrfHeaders } from '@/lib/csrf';
+import { ChristmasBanner } from './ChristmasTheme';
 import CoverflowCarousel from './CoverflowCarousel';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -881,6 +882,7 @@ export default function MainContent() {
 
     return (
         <main className="sp-home">
+            <ChristmasBanner />
             <DevSection devocionales={devocionales} onOpen={abrirModal} />
             <CarouselSection />
             <VideoSoonSection />

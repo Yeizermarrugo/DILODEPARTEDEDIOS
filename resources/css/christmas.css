@@ -1,0 +1,287 @@
+/* ─── Tema navideño «Noche de Belén» ─────────────────────────────────────────
+   Se activa por fecha en resources/js/lib/christmas.ts                       */
+
+/* ── Luces ── */
+.xmas-lights {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    height: 34px;
+    display: flex;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.xmas-lights svg {
+    flex: none;
+    display: block;
+}
+
+.xmas-bulb {
+    animation: xmas-blink 3.6s ease-in-out infinite;
+}
+
+.xmas-bulb__cap {
+    fill: #8297ab;
+}
+
+.xmas-bulb--0 { fill: #f2bf4e; }
+.xmas-bulb--1 { fill: #f75815; animation-delay: -0.9s; }
+.xmas-bulb--2 { fill: #7fb4dc; animation-delay: -1.8s; }
+.xmas-bulb--3 { fill: #d8433b; animation-delay: -2.7s; }
+
+@keyframes xmas-blink {
+    50% { opacity: 0.45; }
+}
+
+/* ── Nieve ── */
+.xmas-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.xmas-snow span {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    /* Azulado: el blanco puro no se vería sobre el fondo crema */
+    background: #bfd2e3;
+    opacity: 0.8;
+    animation: xmas-fall linear infinite;
+}
+
+.xmas-snow--subtle {
+    opacity: 0.5;
+}
+
+.xmas-snow--subtle span:nth-child(even) {
+    display: none;
+}
+
+@keyframes xmas-fall {
+    to { transform: translate3d(var(--xmas-drift), calc(100vh + 24px), 0); }
+}
+
+/* ── Cielo ── */
+.xmas-sky {
+    position: absolute;
+    inset: 0;
+}
+
+.xmas-sky span {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff3d0;
+    opacity: 0.8;
+}
+
+.xmas-sky span:nth-child(4n) {
+    animation: xmas-blink 4.5s ease-in-out infinite;
+}
+
+.xmas-sky span:nth-child(8n) {
+    animation-delay: -2.2s;
+}
+
+/* ── Franja ── */
+.xmas-banner {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    background: linear-gradient(#0f2030, #2d465e);
+}
+
+.xmas-hills {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 110px;
+}
+
+.xmas-banner__inner {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 52px 24px 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+}
+
+.xmas-banner__text {
+    max-width: 520px;
+    align-self: center;
+    padding-bottom: 48px;
+}
+
+.xmas-title {
+    margin: 0 0 12px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    font-weight: 600;
+    line-height: 1;
+    color: #ffe3a0;
+}
+
+.xmas-verse {
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    font-style: italic;
+    line-height: 1.35;
+    color: #faf8f4;
+}
+
+.xmas-verse cite {
+    display: block;
+    margin-top: 8px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.875rem;
+    font-style: normal;
+    color: #ffe3a0;
+}
+
+.xmas-nativity {
+    display: block;
+    flex: none;
+    width: 360px;
+    max-width: 100%;
+    height: auto;
+}
+
+.xmas-star {
+    transform-origin: 180px 40px;
+    animation: xmas-shine 4s ease-in-out infinite;
+}
+
+@keyframes xmas-shine {
+    50% { transform: scale(1.1); opacity: 0.85; }
+}
+
+/* ── Tarjeta de bienvenida ── */
+.xmas-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    padding: 20px;
+    overflow: auto;
+    background: rgba(8, 16, 24, 0.75);
+}
+
+.xmas-card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    overflow: hidden;
+    border: 1px solid rgba(212, 168, 83, 0.55);
+    border-radius: 16px;
+    background: linear-gradient(#0f2030, #2d465e calc(100% - 18px), #0c1822 calc(100% - 18px));
+    text-align: center;
+}
+
+.xmas-card__text {
+    position: relative;
+    padding: 48px 28px 12px;
+}
+
+.xmas-card__text p {
+    margin: 0 auto 20px;
+    max-width: 300px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    line-height: 1.35;
+    color: #faf8f4;
+}
+
+.xmas-card__cta {
+    padding: 10px 32px;
+    border: 0;
+    border-radius: 999px;
+    background: #ffe3a0;
+    color: #0f2030;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.xmas-card__cta:hover {
+    background: #fff3d0;
+}
+
+.xmas-card__cta:focus-visible,
+.xmas-card__close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.xmas-card__close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: #faf8f4;
+    font-size: 1.9rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.xmas-card .xmas-nativity {
+    position: relative;
+    width: 320px;
+    margin: 0 auto 10px;
+}
+
+.xmas-card:focus {
+    outline: none;
+}
+
+@media (max-width: 768px) {
+    /* Arriba, para que el aviso de privacidad no la tape */
+    .xmas-card {
+        margin-top: 0;
+    }
+
+    .xmas-snow span:nth-child(n + 11) {
+        display: none;
+    }
+
+    .xmas-banner__inner {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+    }
+
+    .xmas-banner__text {
+        padding-bottom: 0;
+    }
+
+    .xmas-banner .xmas-nativity {
+        width: 270px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xmas-snow {
+        display: none;
+    }
+
+    .xmas-bulb,
+    .xmas-star,
+    .xmas-sky span {
+        animation: none;
+    }
+}

@@ -1,3 +1,4 @@
+import { ChristmasSnow } from '@/components/ChristmasTheme';
 import LikeButton from '@/components/LikeButton';
 import { DevocionalDetailsSkeleton } from '@/components/SectionSkeletons';
 import { ShareButton } from '@/components/ShareButton';
@@ -350,6 +351,8 @@ const DevocionalDetailsPage = (props: Props) => {
 
     return (
         <div className="dd-page">
+            {/* Tenue: es una página de lectura */}
+            <ChristmasSnow subtle />
             <a href={backHref} className={`dd-back-btn${pastHero ? 'dd-back-btn--scrolled' : ''}`}>
                 <ArrowLeft size={14} /> Atrás
             </a>

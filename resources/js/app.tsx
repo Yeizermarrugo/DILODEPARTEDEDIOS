@@ -27,13 +27,16 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ChristmasCard } from './components/ChristmasTheme';
 import PrivacyBanner from './components/PrivacyBanner';
 import PullToRefresh from './components/PullToRefresh';
 import PushSubscribeButton from './components/PushSubscribeButton';
 import { initializeTheme } from './hooks/use-appearance';
+import { isChristmasSeason } from './lib/christmas';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-const STORAGE_KEY = 'welcome_modal_ts';
+// Clave propia en Navidad: quien ya cerró el modal habitual también ve la tarjeta
+const STORAGE_KEY = isChristmasSeason() ? 'welcome_modal_navidad_ts' : 'welcome_modal_ts';
 const TTL_MS = 12 * 60 * 60 * 1000;
 const WELCOME_IMAGE_WIDTH = 720;
 const WELCOME_IMAGE_HEIGHT = 720;
@@ -83,6 +86,7 @@ function WelcomeModal() {
     };
 
     if (!open) return null;
+    if (isChristmasSeason()) return <ChristmasCard onClose={handleClose} />;
 
     return (
         <div
