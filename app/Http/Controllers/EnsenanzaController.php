@@ -14,7 +14,7 @@ class EnsenanzaController extends Controller
 
     public function index(Request $request)
     {
-        $perPage = (int) $request->get('per_page', 10);
+        $perPage = $this->perPage($request, 10);
 
         $ensenanzas = Ensenanza::query()
             ->with(['devocionales' => function ($q) {
@@ -61,15 +61,18 @@ class EnsenanzaController extends Controller
                 $titulo = Str::limit($titulo, 120);
 
 
+                // Los episodios ocultos se anuncian como "Próximamente": solo título y fecha
+                $hidden = (bool) $dev->hidden;
+
                 return [
                     'id'         => $dev->id,
                     'titulo'     => $titulo ?: 'Devocional',
                     'autor'      => $dev->autor,
-                    'contenido'  => $dev->contenido,
-                    'pdf'        => $dev->pdf,
-                    'tiktok'     => $dev->tiktok,
-                    'instagram'  => $dev->instagram,
-                    'hidden'     => (bool) $dev->hidden,
+                    'contenido'  => $hidden ? '' : $dev->contenido,
+                    'pdf'        => $hidden ? null : $dev->pdf,
+                    'tiktok'     => $hidden ? null : $dev->tiktok,
+                    'instagram'  => $hidden ? null : $dev->instagram,
+                    'hidden'     => $hidden,
                     'views_count' => $dev->views_count ?? 0,
                     'created_at'  => $dev->created_at?->toISOString(),
                 ];
@@ -96,6 +99,7 @@ class EnsenanzaController extends Controller
     public function details($id)
     {
         $devocional = Devocional::with('ensenanza')->findOrFail($id);
+        $this->abortIfHiddenFromVisitor($devocional);
 
         $seriesNav = null;
 
