@@ -1,4 +1,5 @@
 import { isChristmasSeason } from '@/lib/christmas';
+import { startSnowField } from '@/lib/snowField';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import '../../css/christmas.css';
 
@@ -154,6 +155,29 @@ function NightSky() {
     );
 }
 
+// ─── Nieve interactiva ───────────────────────────────────────────────────────
+
+function SnowField() {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const verseRef = useRef<HTMLSpanElement>(null);
+    const citeRef = useRef<HTMLElement>(null);
+
+    useEffect(() => {
+        if (!canvasRef.current || !verseRef.current || !citeRef.current) return;
+        return startSnowField(canvasRef.current, [verseRef.current, citeRef.current]);
+    }, []);
+
+    return (
+        <div className="xmas-field">
+            <blockquote className="xmas-field__verse">
+                <span ref={verseRef}>«Como la nieve serán emblanquecidos»</span>
+                <cite ref={citeRef}>Isaías 1:18</cite>
+            </blockquote>
+            <canvas ref={canvasRef} aria-hidden="true" />
+        </div>
+    );
+}
+
 // ─── Franja del home ─────────────────────────────────────────────────────────
 
 export function ChristmasBanner() {
@@ -176,6 +200,7 @@ export function ChristmasBanner() {
                 </div>
                 <Nativity />
             </div>
+            <SnowField />
         </section>
     );
 }
