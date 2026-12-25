@@ -2,7 +2,6 @@ User-agent: *
 
 # Auth
 Disallow: /login
-Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email

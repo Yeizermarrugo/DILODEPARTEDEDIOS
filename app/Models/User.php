@@ -2,18 +2,20 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $attributes = ['is_admin' => false];
+
     /**
-     * The attributes that are mass assignable.
+     * The attributes that are mass assignable. `is_admin` queda fuera a propósito.
      *
      * @var list<string>
      */
@@ -43,6 +45,18 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
+    }
+
+    public function isLastAdmin(): bool
+    {
+        return $this->is_admin && static::where('is_admin', true)->whereKeyNot($this->getKey())->doesntExist();
+    }
+
+    /** Página a la que esta cuenta sí puede entrar tras iniciar sesión. */
+    public function homePath(): string
+    {
+        return route($this->is_admin ? 'dashboard' : 'profile.edit', absolute: false);
     }
 }

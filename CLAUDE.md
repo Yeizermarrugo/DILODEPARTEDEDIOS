@@ -36,6 +36,10 @@ php artisan pint           # Laravel code formatter
 # Scheduled commands (run by cron/scheduler)
 php artisan devocional:notificar-diario      # Send push notification for today's content
 php artisan contenido:publicar-programado    # Publish scheduled hidden content + email notify
+
+# Accounts (no public registration)
+php artisan usuario:crear {email} [--nombre=] [--admin]   # Create account + email password link
+php artisan usuario:admin {email} [--quitar]              # Grant/revoke panel access
 ```
 
 No backend or frontend test suite — verify changes visually in the browser.
@@ -147,7 +151,8 @@ A single table serves three content types, distinguished by `is_devocional`:
 
 #### `User` → `users`
 - **Fillable:** `name`, `email`, `password`
-- **Casts:** `email_verified_at` → datetime, `password` → hashed
+- **Casts:** `email_verified_at` → datetime, `password` → hashed, `is_admin` → boolean
+- **`is_admin`:** not fillable; panel routes require `['auth', 'verified', 'admin']`
 
 ---
 
@@ -285,7 +290,6 @@ Auth routes in `routes/auth.php`; settings routes in `routes/settings.php`.
 | `Offline.tsx` | — | Service worker offline fallback |
 | `dashboard.tsx` | `/dashboard` | Auth dashboard: stats, recientes, MessagesPanel |
 | `auth/login.tsx` | `/login` | Login form |
-| `auth/register.tsx` | `/register` | Registration (redirects to login, no auto-login) |
 | `settings/appearance.tsx` | `/settings/appearance` | Dark/light/system theme |
 | `settings/profile.tsx` | `/settings/profile` | Name, email, delete account |
 | `settings/password.tsx` | `/settings/password` | Change password |

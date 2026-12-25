@@ -21,7 +21,7 @@ Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('dashboard', function () {
         $stats = Cache::remember('dashboard.stats', 300, function () {
             return [
@@ -80,7 +80,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     // Agregar
     Route::get('devocionalesAgregar', function () {
         return Inertia::render('DevocionalesForm', [
@@ -114,8 +114,8 @@ Route::get('/devocionales', function () {
     return Inertia::render('Devocionals');
 });
 Route::get('/devocionals-latest', [DevocionalController::class, 'latest']);
-Route::post('/devocionalesadd', [DevocionalController::class, 'store'])->middleware(['auth', 'verified']);
-Route::post('/upload-image', [ImageUploadController::class, 'store'])->middleware(['auth', 'verified']);
+Route::post('/devocionalesadd', [DevocionalController::class, 'store'])->middleware(['auth', 'verified', 'admin']);
+Route::post('/upload-image', [ImageUploadController::class, 'store'])->middleware(['auth', 'verified', 'admin']);
 Route::get('/devocionales-search', [DevocionalController::class, 'index']);
 Route::get('/devocionales-searchCategories', [DevocionalController::class, 'searchCategories']);
 Route::get('/devocionales/categoria/{categoria}', [DevocionalController::class, 'porCategoria']);
@@ -156,17 +156,17 @@ Route::get('/podcast', function () {
     return Inertia::render('Podcast');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('/api/series', [EnsenanzaController::class, 'listSimple']);
     Route::post('/api/series', [EnsenanzaController::class, 'store']);
     Route::put('/api/series/{id}', [EnsenanzaController::class, 'update']);
 });
 
 
-Route::post('/upload-pdf', [PdfUploadController::class, 'store'])->middleware(['auth', 'verified'])->name('upload.pdf');
+Route::post('/upload-pdf', [PdfUploadController::class, 'store'])->middleware(['auth', 'verified', 'admin'])->name('upload.pdf');
 
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('postImage', function () {
         return Inertia::render('PostImage');
     })->name('PostImage');
@@ -184,9 +184,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/devocionales-audio-folders-audio/{id}/url', [DevocionalAudioFolderController::class, 'audioUrl'])->name('audio-folders.audio-url');
 });
 
-Route::post('/upload-post-image', [ImageUploadController::class, 'post'])->middleware(['auth', 'verified']);
+Route::post('/upload-post-image', [ImageUploadController::class, 'post'])->middleware(['auth', 'verified', 'admin']);
 Route::get('/post-images', [PostController::class, 'index']);
-Route::delete('/post-image/{id}', [PostController::class, 'delete'])->middleware(['auth', 'verified']);
+Route::delete('/post-image/{id}', [PostController::class, 'delete'])->middleware(['auth', 'verified', 'admin']);
 
 Route::post('/api/tts', [TTSController::class, 'voiceRss'])->middleware('throttle:60,1,tts');
 Route::get('/api/tts/voices', [TTSController::class, 'voices']);
@@ -207,7 +207,7 @@ Route::get('/contacto', function () {
 
 //Editar o eliminar devocionales
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('/devocionales-edit', [DevocionalController::class, 'adminIndex']);
     Route::get('/devocionales/{id}', [DevocionalController::class, 'showJson'])->name('devocionales.showJson');
     Route::put('/devocionales/{id}', [DevocionalController::class, 'update'])->name('devocionales.update');

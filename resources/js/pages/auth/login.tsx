@@ -160,24 +160,6 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     {processing ? 'Ingresando...' : 'Iniciar sesión'}
                 </button>
             </form>
-
-            {/* Separador */}
-            <div className="my-6 flex items-center gap-4">
-                <div className="h-px flex-1" style={{ backgroundColor: '#e8e2d8' }} />
-                <span className="text-xs" style={{ color: '#8a7f72' }}>o</span>
-                <div className="h-px flex-1" style={{ backgroundColor: '#e8e2d8' }} />
-            </div>
-
-            <p className="text-center text-sm" style={{ color: '#8a7f72' }}>
-                ¿No tienes una cuenta?{' '}
-                <Link
-                    href={route('register')}
-                    className="font-medium transition-colors hover:underline"
-                    style={{ color: '#f75815' }}
-                >
-                    Solicitar acceso
-                </Link>
-            </p>
         </AuthLayout>
     );
 }
