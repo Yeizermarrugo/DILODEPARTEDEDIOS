@@ -7,7 +7,7 @@ use App\Http\Controllers\LikeController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ShortUrlController;
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::post('/bulk-upload', [BulkUploadController::class, 'store']);
     Route::post('/bulk-upload/video', [BulkUploadController::class, 'storeVideo']);
     Route::get('/bucket/images', [BulkUploadController::class, 'index']);

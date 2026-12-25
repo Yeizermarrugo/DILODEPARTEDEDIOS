@@ -67,7 +67,7 @@ class SecurityHardeningTest extends TestCase
     public function test_admin_can_preview_hidden_content(): void
     {
         $id = $this->hidden()->id;
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
 
         foreach (['devocional', 'estudio-biblico', 'series'] as $path) {
             $this->get("/{$path}/{$id}")->assertOk();
@@ -280,7 +280,7 @@ class SecurityHardeningTest extends TestCase
     {
         Storage::fake('s3');
 
-        $response = $this->actingAs(User::factory()->create())->post('/api/bulk-upload/video', [
+        $response = $this->actingAs(User::factory()->admin()->create())->post('/api/bulk-upload/video', [
             'file' => \Illuminate\Http\UploadedFile::fake()->create('v.mp4', 10, 'video/mp4'),
             'folder' => 'imagenes',
         ], ['Accept' => 'application/json'])->assertOk();

@@ -23,7 +23,7 @@ class UploadAuthTest extends TestCase
     {
         Storage::fake('s3');
 
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $file = UploadedFile::fake()->create('malware.php', 10, 'application/x-php');
 
         $this->actingAs($user)

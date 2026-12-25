@@ -15,6 +15,6 @@ abstract class Controller
     /** El contenido oculto (borradores y programados) solo lo puede previsualizar el admin. */
     protected function abortIfHiddenFromVisitor(Devocional $devocional): void
     {
-        abort_if($devocional->hidden && auth()->guest(), 404);
+        abort_if($devocional->hidden && ! auth()->user()?->is_admin, 404);
     }
 }

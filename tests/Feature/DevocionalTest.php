@@ -66,7 +66,7 @@ class DevocionalTest extends TestCase
 
     public function test_authenticated_user_can_create_devocional(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->postJson('/devocionalesadd', [
@@ -83,7 +83,7 @@ class DevocionalTest extends TestCase
 
     public function test_authenticated_user_can_update_devocional(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $dev  = Devocional::factory()->create(['autor' => 'Viejo Autor']);
 
         $this->actingAs($user)
@@ -103,7 +103,7 @@ class DevocionalTest extends TestCase
 
     public function test_script_tags_are_stripped_on_create(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->postJson('/devocionalesadd', [
@@ -121,7 +121,7 @@ class DevocionalTest extends TestCase
 
     public function test_script_tags_are_stripped_on_update(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $dev  = Devocional::factory()->create();
 
         $this->actingAs($user)
@@ -140,7 +140,7 @@ class DevocionalTest extends TestCase
 
     public function test_javascript_event_handlers_are_stripped_on_save(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->postJson('/devocionalesadd', [
@@ -158,7 +158,7 @@ class DevocionalTest extends TestCase
 
     public function test_valid_content_structure_is_preserved_on_save(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $html = '<h1>Título</h1><p>Primer párrafo.</p><p><br /></p><ul><li>Uno</li><li>Dos</li></ul>';
 

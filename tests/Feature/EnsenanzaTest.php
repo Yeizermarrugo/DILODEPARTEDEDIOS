@@ -70,7 +70,7 @@ class EnsenanzaTest extends TestCase
 
     public function test_authenticated_user_can_create_serie(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->postJson('/api/series', [
@@ -85,7 +85,7 @@ class EnsenanzaTest extends TestCase
 
     public function test_authenticated_user_can_list_series_for_admin(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         Ensenanza::factory()->count(2)->create();
 
         $this->actingAs($user)

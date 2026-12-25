@@ -33,18 +33,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-      if (! $request->user()->hasVerifiedEmail()) {
-        Auth::logout();
+        $user = $request->user();
 
-        return back()
-            ->withErrors([
-                'email' => 'Debes verificar tu correo antes de iniciar sesión.',
-            ])
-            ->onlyInput('email');
-    }
-
-
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Sin rol, la URL pendiente suele ser del panel y daría 403
+        return $user->is_admin
+            ? redirect()->intended($user->homePath())
+            : redirect($user->homePath());
     }
 
     /**

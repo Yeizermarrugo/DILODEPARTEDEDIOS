@@ -194,7 +194,7 @@ resources/
 routes/
 ├── web.php                             # Rutas web + dashboard
 ├── api.php                             # API: likes, push, TTS, short URLs
-├── auth.php                            # Login, registro, reset
+├── auth.php                            # Login y reset (sin registro público)
 └── settings.php                        # Perfil, contraseña, apariencia
 ```
 

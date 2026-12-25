@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 const ADMIN_PATHS = [
-    '/login', '/register', '/dashboard',
+    '/login', '/dashboard',
     '/forgot-password', '/reset-password', '/verify-email',
     '/settings', '/devocionales-edit', '/devocionales-editar',
     '/devocionalesAgregar', '/post-images', '/postImage',

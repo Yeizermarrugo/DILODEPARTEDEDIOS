@@ -3,6 +3,7 @@
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\AddStaticCacheHeaders;
 use App\Http\Middleware\AssignVisitorId;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(AddStaticCacheHeaders::class);
+        $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
+        $middleware->redirectUsersTo(fn ($request) => $request->user()->homePath());
 
         $middleware->validateCsrfTokens(except: [
             'devocionales/*/view',
