@@ -30,7 +30,6 @@ export default defineConfig(({ isSsrBuild }) => ({
             output: {
                 manualChunks: isSsrBuild ? undefined : {
                     'vendor-react':   ['react', 'react-dom', '@inertiajs/react'],
-                    'vendor-mui':     ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled'],
                     'vendor-tinymce': ['@tinymce/tinymce-react'],
                 },
             },

@@ -472,7 +472,7 @@ export default function DevocionalesForm() {
                             </div>
                             <div className="df-section__body df-section__body--tight">
                                 <div
-                                    className={`df-image-zone${dragActive ? 'df-image-zone--drag' : ''}`}
+                                    className={`df-image-zone${dragActive ? ' df-image-zone--drag' : ''}`}
                                     onDragOver={(e) => {
                                         e.preventDefault();
                                         setDragActive(true);
@@ -539,7 +539,7 @@ export default function DevocionalesForm() {
                                     {contentTypeOptions.map((opt) => (
                                         <label
                                             key={opt.value}
-                                            className={`df-type-option${contentType === opt.value ? 'df-type-option--active' : ''}`}
+                                            className={`df-type-option${contentType === opt.value ? ' df-type-option--active' : ''}`}
                                         >
                                             <input
                                                 type="radio"
@@ -576,7 +576,7 @@ export default function DevocionalesForm() {
                                 <span className="df-section__label">Visibilidad</span>
                             </div>
                             <div className="df-section__body df-section__body--tight">
-                                <div className={`df-visibility${ocultar ? 'df-visibility--hidden' : ''}`}>
+                                <div className={`df-visibility${ocultar ? ' df-visibility--hidden' : ''}`}>
                                     <div className="df-visibility__text">
                                         <span className="df-visibility__label">{ocultar ? 'Contenido oculto' : 'Publicado'}</span>
                                         <span className="df-visibility__sub">

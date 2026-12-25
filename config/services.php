@@ -41,6 +41,11 @@ return [
         'public_key' => env('EPAYCO_PUBLIC_KEY'),
     ],
 
+    // Comma-separated IPs of the team: their visits are counted once per content
+    'analytics' => [
+        'work_ips' => env('RECORDS_IGNORE_IPS', ''),
+    ],
+
     'youtube' => [
         'key' => env('YOUTUBE_API_KEY'),
         'channel_id' => env('YOUTUBE_CHANNEL_ID'),
