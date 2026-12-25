@@ -62,7 +62,8 @@ class TrackDevocionalView implements ShouldQueue
         }
 
         if ($shouldIncrement) {
-            Devocional::where('id', $this->devocionalId)->increment('views_count');
+            // Counting is not editing: updated_at feeds the sitemap
+            Devocional::where('id', $this->devocionalId)->toBase()->increment('views_count');
             Cache::forget('estudios-list');
         }
     }

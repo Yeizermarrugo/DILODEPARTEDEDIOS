@@ -1,3 +1,4 @@
+import PageHead from '@/components/PageHead';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import {
@@ -155,6 +156,7 @@ const ThanksPage = () => {
     if (loading) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10" aria-busy="true">
+                <PageHead />
                 <div className="w-full max-w-lg animate-pulse overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
                     <div className="h-28 bg-gray-200" />
                     <div className="space-y-5 p-6">
@@ -178,6 +180,7 @@ const ThanksPage = () => {
     if (!payment) {
         return (
             <div className="flex h-screen flex-col items-center justify-center bg-gray-50 p-4 text-center">
+                <PageHead />
                 <div className="w-full max-w-sm rounded-3xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
                     <h2 className="mb-2 font-sans text-xl font-bold text-gray-800 italic sm:text-2xl">¡Hola!</h2>
                     <p className="mb-6 font-sans text-sm text-gray-600 sm:text-base">
@@ -200,6 +203,7 @@ const ThanksPage = () => {
 
     return (
         <div className="flex min-h-screen flex-col bg-[#F3F4F6] font-sans">
+            <PageHead />
             <Header />
             <main className="flex flex-grow items-center justify-center px-3 py-6 sm:px-4 sm:py-12">
                 <div className="w-full max-w-lg">

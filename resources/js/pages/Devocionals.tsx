@@ -2,7 +2,7 @@ import CardNew from '@/components/CardNew';
 import PageLayout from '@/components/PageLayout';
 import { DevocionalGridSkeleton } from '@/components/SectionSkeletons';
 import FilterSheet from '@/components/ui/FilterSheet';
-import { Head } from '@inertiajs/react';
+import PageHead from '@/components/PageHead';
 import { Clock, Eye, Heart, Share2, type LucideIcon } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -193,7 +193,7 @@ function Devocionals() {
 
     return (
         <PageLayout className="dv-page">
-            <Head title="Dilo de parte de Dios | Devocionales" />
+            <PageHead />
             <main>
                 <div className="dv-page-hero">
                     <div className="dv-page-hero__inner">

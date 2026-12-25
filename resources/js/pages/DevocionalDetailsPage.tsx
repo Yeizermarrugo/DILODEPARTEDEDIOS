@@ -1,5 +1,6 @@
 import { ChristmasSnow } from '@/components/ChristmasTheme';
 import LikeButton from '@/components/LikeButton';
+import PageHead from '@/components/PageHead';
 import { DevocionalDetailsSkeleton } from '@/components/SectionSkeletons';
 import { ShareButton } from '@/components/ShareButton';
 import TextToSpeechButton from '@/components/TextToSpeechButton';
@@ -341,11 +342,17 @@ const DevocionalDetailsPage = (props: Props) => {
         : '';
 
     if (loading && !imageLoaded) {
-        return <DevocionalDetailsSkeleton />;
+        return (
+            <>
+                <PageHead />
+                <DevocionalDetailsSkeleton />
+            </>
+        );
     }
 
     return (
         <div className="dd-page">
+            <PageHead />
             {/* Tenue: es una página de lectura */}
             <ChristmasSnow subtle />
             <a href={backHref} className={`dd-back-btn${pastHero ? ' dd-back-btn--scrolled' : ''}`}>

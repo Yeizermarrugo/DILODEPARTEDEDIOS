@@ -93,6 +93,21 @@ class Devocional extends Model
             ->orderBy('audio_folder_position');
     }
 
+    /** Public section of the site this content belongs to; each content has a single address. */
+    public function section(): string
+    {
+        return match (true) {
+            $this->is_devocional === self::TYPE_ESTUDIO => 'estudio-biblico',
+            $this->is_devocional === self::TYPE_SERIE, $this->ensenanza_id !== null => 'series',
+            default => 'devocional',
+        };
+    }
+
+    public function publicPath(): string
+    {
+        return "/{$this->section()}/{$this->id}";
+    }
+
     /**
      * Enseñanza/serie a la que pertenece este devocional.
      */

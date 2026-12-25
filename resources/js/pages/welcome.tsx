@@ -1,4 +1,5 @@
 import MainContent from '@/components/main';
+import PageHead from '@/components/PageHead';
 import PageLayout from '@/components/PageLayout';
 import 'bootstrap/dist/css/bootstrap.min.css'; // Instala bootstrap vía npm
 import '../../css/main.css';
@@ -6,6 +7,7 @@ import '../../css/main.css';
 export default function Welcome() {
     return (
         <div className="index-page">
+            <PageHead />
             {/* Header */}
 
             <PageLayout>

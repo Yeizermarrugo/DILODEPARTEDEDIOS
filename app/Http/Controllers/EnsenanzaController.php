@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Devocional;
 use App\Models\Ensenanza;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -96,10 +97,13 @@ class EnsenanzaController extends Controller
         return response()->json($ensenanzas);
     }
 
-    public function details($id)
+    public function details(Request $request, $id)
     {
         $devocional = Devocional::with('ensenanza')->findOrFail($id);
         $this->abortIfHiddenFromVisitor($devocional);
+        if ($redirect = $this->redirectToOwnSection($request, $devocional)) {
+            return $redirect;
+        }
 
         $seriesNav = null;
 
@@ -157,12 +161,7 @@ class EnsenanzaController extends Controller
             'is_devocional' => $devocional->is_devocional,
             'like_type'     => 'ensenanza',
             'series_nav'    => $seriesNav,
-            'meta'          => [
-                'title'       => $devocional->titulo,
-                'description' => Str::limit(strip_tags($devocional->contenido), 150),
-                'image'       => $devocional->imagen,
-                'url'         => url()->current(),
-            ],
+            'meta'          => Seo::content($devocional),
         ]);
     }
 

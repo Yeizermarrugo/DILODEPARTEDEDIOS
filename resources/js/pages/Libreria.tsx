@@ -1,5 +1,5 @@
 import PageLayout from "@/components/PageLayout";
-import { Head } from '@inertiajs/react';
+import PageHead from '@/components/PageHead';
 import { WhatsappIcon } from '@/components/icons/BrandIcons';
 import {
     ArrowRight,
@@ -213,7 +213,7 @@ function ResourceCard({ resource, free = false, learnhubUrl }: { resource: Resou
 export default function Libreria() {
     return (
         <PageLayout>
-            <Head title="Dilo de parte de Dios | Recursos" />
+            <PageHead />
             <div className="lib-page">
 
                 {/* ── HERO ── */}

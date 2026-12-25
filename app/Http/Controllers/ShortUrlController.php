@@ -57,7 +57,8 @@ class ShortUrlController extends Controller
 
         // Una vez por IP y hora
         if (Cache::add('share|'.$id.'|'.$request->ip(), true, 3600)) {
-            $devocional->increment('shares_count');
+            // Counting is not editing: updated_at feeds the sitemap
+            Devocional::withoutTimestamps(fn () => $devocional->increment('shares_count'));
         }
 
         return response()->json(['ok' => true]);

@@ -1,5 +1,5 @@
 import PageLayout from "@/components/PageLayout";
-import { Head } from '@inertiajs/react';
+import PageHead from '@/components/PageHead';
 import axios from 'axios';
 import { AlertCircle, CheckCircle2, Mail, Send } from 'lucide-react';
 import { useState } from 'react';
@@ -47,7 +47,7 @@ export default function Contacto() {
 
     return (
         <PageLayout>
-            <Head title="Dilo de parte de Dios | Contacto" />
+            <PageHead />
             <div className="ct-page">
 
                 {/* ── HERO ── */}

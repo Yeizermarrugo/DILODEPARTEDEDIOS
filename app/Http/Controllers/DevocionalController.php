@@ -6,11 +6,11 @@ use App\Models\ContentLike;
 use App\Models\Devocional;
 use App\Models\DevocionalCategory;
 use App\Support\BiblicalOrder;
+use App\Support\Seo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 /** Public pages and lists. Content management lives in DevocionalAdminController. */
@@ -182,10 +182,13 @@ class DevocionalController extends Controller
         return response()->json($devocionales);
     }
 
-    public function details($id)
+    public function details(Request $request, $id)
     {
         $devocional = Devocional::findOrFail($id);
         $this->abortIfHiddenFromVisitor($devocional);
+        if ($redirect = $this->redirectToOwnSection($request, $devocional)) {
+            return $redirect;
+        }
 
         $nav = null;
         if ((int) $devocional->is_devocional === Devocional::TYPE_ESTUDIO) {
@@ -196,13 +199,7 @@ class DevocionalController extends Controller
             'devocional' => $devocional,
             'is_devocional' => $devocional->is_devocional,
             'nav' => $nav,
-
-            'meta' => [
-                'title' => $devocional->titulo,
-                'description' => Str::limit(strip_tags($devocional->contenido), 150),
-                'image' => $devocional->imagen,
-                'url' => url()->current(),
-            ],
+            'meta' => Seo::content($devocional),
         ]);
     }
 

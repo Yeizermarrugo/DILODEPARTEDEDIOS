@@ -66,10 +66,10 @@ class SecurityHardeningTest extends TestCase
 
     public function test_admin_can_preview_hidden_content(): void
     {
-        $id = $this->hidden()->id;
         $this->actingAs(User::factory()->admin()->create());
 
-        foreach (['devocional', 'estudio-biblico', 'series'] as $path) {
+        foreach (['devocional' => 1, 'series' => 2, 'estudio-biblico' => 3] as $path => $type) {
+            $id = $this->hidden(['is_devocional' => $type])->id;
             $this->get("/{$path}/{$id}")->assertOk();
         }
     }

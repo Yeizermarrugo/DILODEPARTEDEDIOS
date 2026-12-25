@@ -1,3 +1,4 @@
+import PageHead from '@/components/PageHead';
 import PageLayout from "@/components/PageLayout";
 import '../../css/legal.css';
 
@@ -7,6 +8,7 @@ const PaginaLegal = () => {
 
     return (
         <PageLayout>
+            <PageHead />
             <div className="legal-root">
                 <main>
 
