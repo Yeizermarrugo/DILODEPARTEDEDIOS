@@ -43,6 +43,11 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>{{ url('/contacto') }}</loc>
+        <changefreq>yearly</changefreq>
+        <priority>0.5</priority>
+    </url>
+    <url>
         <loc>{{ url('/content-usage') }}</loc>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>

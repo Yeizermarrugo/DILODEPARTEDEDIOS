@@ -1,6 +1,6 @@
 import EnsenanzaCard from '@/components/EnsenanzaCard';
 import { EnsenanzasGridSkeleton } from '@/components/SectionSkeletons';
-import { Head } from '@inertiajs/react';
+import PageHead from '@/components/PageHead';
 import { JSX, useEffect, useMemo, useRef, useState } from 'react';
 
 import PageLayout from '@/components/PageLayout';
@@ -161,7 +161,7 @@ function Enseñanzas() {
 
     return (
         <PageLayout>
-            <Head title="Dilo de parte de Dios | Series" />
+            <PageHead />
             <div className="ens-page">
                 <main>
                     {/* ── HERO ── */}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+<html lang="es"
     class="{{ ($appearance ?? 'system') == 'dark' ? 'dark' : '' }}">
 
 <head>
@@ -9,74 +9,43 @@
     <meta name="ahrefs-site-verification" content="606b26e73011bbfefcc48758d92d1e7f4d3c82dc796523b618e47b8d19073037">
 
     @php
-    $meta = $page['props']['meta'] ?? null;
-    $currentPath = request()->path();
-
-    // Mapeo de secciones
-    $sections = [
-    'about' => '| Quiénes somos',
-    'devocionales' => '| Devocionales',
-    'series' => '| Series',
-    'estudios' => '| Estudios bíblicos',
-    'recursos' => '| Recursos',
-    'podcast' => '| Podcast y más',
-    'obras' => '| Obras',
-    'contacto' => '| Contacto',
-    'login' => '| Iniciar sesión',
-    'dashboard' => '| Dashboard',
-    'devocionales-edit' => '| Editar devocionales',
-    'devocionalesAgregar' => '| Agregar devocionales'
-    ];
-
-    // Lógica para detectar si es una subpágina (ej: devocional/id, series/id, estudio-biblico/id)
-    $sectionName = '';
-    if (str_starts_with($currentPath, 'devocional/')) {
-    $sectionName = '| Devocional';
-    } elseif (str_starts_with($currentPath, 'series/')) {
-    $sectionName = '| Series';
-    } elseif (str_starts_with($currentPath, 'estudio-biblico/')) {
-    $sectionName = '| Estudios bíblicos';
-    } else {
-    $sectionName = $sections[$currentPath] ?? '';
-    }
-
-    if ($currentPath == '/' || empty($currentPath)) {
-    $sectionName = '';
-    }
-
-    $defaultTitle = "Dilo de parte de Dios " . $sectionName;
-
-    $rawTitle = $meta['title'] ?? $defaultTitle;
-    $currentTitle = strlen($rawTitle) < 30 ? $rawTitle . ' ' : $rawTitle;
-        $rawDesc=$meta['description'] ?? '' ; $currentDesc=strlen($rawDesc)>= 70
-        ? $rawDesc
-        : "Plataforma de recursos cristianos para conectar con Dios a través de estudios bíblicos, series temáticas y
-        herramientas de crecimiento espiritual.";
-        $currentUrl = $meta['url'] ?? url()->current();
+        $meta = $page['props']['meta'];
         // Temporada navideña: 1 dic - 6 ene. Mantener igual que resources/js/lib/christmas.ts
         $isChristmas = now()->month === 12 || (now()->month === 1 && now()->day <= 6);
-        $currentImage = $meta['image'] ?? asset($isChristmas ? 'assets/img/og-navidad.jpg' : 'assets/img/og-image.png');
-        @endphp
+        $defaultImage = asset($isChristmas ? 'assets/img/og-navidad.jpg' : 'assets/img/og-image.png');
+        $image = $meta['image'] ?? $defaultImage;
+        $isPrivate = \App\Support\PrivatePage::matches(request());
+    @endphp
 
-        <title inertia>{{ $currentTitle }}</title>
-        <meta name="description" content="{{ $currentDesc }}">
+        <title inertia>{{ $meta['title'] }}</title>
+        <meta name="description" content="{{ $meta['description'] }}">
+        @if ($isPrivate)
+            <meta name="robots" content="noindex">
+        @endif
         <link rel="canonical" href="{{ url()->current() }}">
 
-        <meta property="og:type" content="{{ $meta ? 'article' : 'website' }}">
+        <meta property="og:type" content="{{ $meta['type'] }}">
         <meta property="og:site_name" content="Dilo de parte de Dios">
-        <meta property="og:title" content="{{ $currentTitle }}">
-        <meta property="og:description" content="{{ $currentDesc }}">
-        <meta property="og:url" content="{{ $currentUrl }}">
-        <meta property="og:image" content="{{ $currentImage }}">
-        <meta property="og:image:secure_url" content="{{ $currentImage }}">
-        <meta property="og:image:width" content="1200">
-        <meta property="og:image:height" content="630">
-        <meta property="og:image:alt" content="{{ $currentTitle }}">
+        <meta property="og:locale" content="es_CO">
+        <meta property="og:title" content="{{ $meta['title'] }}">
+        <meta property="og:description" content="{{ $meta['description'] }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ $image }}">
+        <meta property="og:image:secure_url" content="{{ $image }}">
+        @if ($image === $defaultImage)
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+        @endif
+        <meta property="og:image:alt" content="{{ $meta['title'] }}">
 
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="{{ $currentTitle }}">
-        <meta name="twitter:description" content="{{ $currentDesc }}">
-        <meta name="twitter:image" content="{{ $currentImage }}">
+        <meta name="twitter:title" content="{{ $meta['title'] }}">
+        <meta name="twitter:description" content="{{ $meta['description'] }}">
+        <meta name="twitter:image" content="{{ $image }}">
+
+        @foreach ($meta['schema'] as $schema)
+            <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+        @endforeach
 
         {{-- Web Push / PWA --}}
         <link rel="manifest" href="/manifest.json">
@@ -94,7 +63,7 @@
         <link rel="shortcut icon" href="/icon-192.png">
 
         {{-- Imagen del modal habitual; en Navidad se muestra la tarjeta, que no la usa --}}
-        @if (! $isChristmas && ($currentPath == '/' || empty($currentPath)))
+        @if (! $isChristmas && request()->is('/'))
             <link rel="preload" as="image" href="{{ asset('assets/img/estudio-biblico-1.webp') }}"
                 fetchpriority="high">
         @endif
@@ -128,7 +97,7 @@
         }
     </style>
 
-    @unless (\App\Support\PrivatePage::matches(request()))
+    @unless ($isPrivate)
         <script src="https://analytics.ahrefs.com/analytics.js" data-key="tH+o+/Cdpn18Efh2crVnhQ" async></script>
     @endunless
 
