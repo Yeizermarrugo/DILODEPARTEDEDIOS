@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { Archive, Book, BookMarked, Heart, Home, ListVideo, Mail, Mic, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import '../../css/header.css';
+import { ChristmasLights, ChristmasSnow } from './ChristmasTheme';
 import { FacebookIcon, InstagramIcon, YoutubeIcon } from './icons/BrandIcons';
 
 const navLinks = [
@@ -100,7 +101,9 @@ const Header = () => {
                         </nav>
                     </div>
                 </div>
+                <ChristmasLights />
             </header>
+            <ChristmasSnow />
 
             {/* ── MOBILE MENU ── */}
             {/* Overlay */}
