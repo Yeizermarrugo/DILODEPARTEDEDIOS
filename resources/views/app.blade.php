@@ -53,7 +53,9 @@
         : "Plataforma de recursos cristianos para conectar con Dios a través de estudios bíblicos, series temáticas y
         herramientas de crecimiento espiritual.";
         $currentUrl = $meta['url'] ?? url()->current();
-        $currentImage = $meta['image'] ?? asset('assets/img/og-image.png');
+        // Temporada navideña: 1 dic - 6 ene. Mantener igual que resources/js/lib/christmas.ts
+        $isChristmas = now()->month === 12 || (now()->month === 1 && now()->day <= 6);
+        $currentImage = $meta['image'] ?? asset($isChristmas ? 'assets/img/og-navidad.jpg' : 'assets/img/og-image.png');
         @endphp
 
         <title inertia>{{ $currentTitle }}</title>
@@ -91,7 +93,8 @@
 
         <link rel="shortcut icon" href="/icon-192.png">
 
-        @if ($currentPath == '/' || empty($currentPath))
+        {{-- Imagen del modal habitual; en Navidad se muestra la tarjeta, que no la usa --}}
+        @if (! $isChristmas && ($currentPath == '/' || empty($currentPath)))
             <link rel="preload" as="image" href="{{ asset('assets/img/estudio-biblico-1.webp') }}"
                 fetchpriority="high">
         @endif
