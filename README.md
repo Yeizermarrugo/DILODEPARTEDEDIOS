@@ -31,7 +31,7 @@ Plataforma web para una comunidad cristiana que publica devocionales diarios, es
 
 | Capa | Tecnología |
 |------|-----------|
-| Backend | Laravel 12, PHP 8.2, Laravel Octane |
+| Backend | Laravel 12, PHP 8.4, Laravel Octane |
 | Frontend | React 19, TypeScript 5.7 |
 | Routing bridge | Inertia.js v2 (SPA sin API REST para navegación) |
 | Build | Vite 6 |
@@ -50,7 +50,7 @@ Plataforma web para una comunidad cristiana que publica devocionales diarios, es
 ## Instalación
 
 ### Requisitos
-- PHP 8.2+
+- PHP 8.4+
 - Composer
 - Node.js 20+
 - MySQL o PostgreSQL
@@ -257,7 +257,7 @@ npm run build
 
 Pull requests bienvenidos. Para cambios grandes, abre un issue primero para discutir la dirección.
 
-- **Backend:** PHP 8.2, tipos estrictos, sin tests automáticos — verificar visualmente.
+- **Backend:** PHP 8.4, tipos estrictos, sin tests automáticos — verificar visualmente.
 - **Frontend:** TypeScript estricto, sin `any`. Componentes en `resources/js/components/`, páginas en `resources/js/pages/`.
 - **Estilos:** Tailwind v4 + CSS por página en `resources/css/`. Paleta de colores: `#2d465e`, `#f75815`, `#faf8f4`.
 
