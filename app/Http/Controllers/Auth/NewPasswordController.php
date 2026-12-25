@@ -63,8 +63,9 @@ class NewPasswordController extends Controller
             return to_route('login')->with('status', __($status));
         }
 
+        // Mismo mensaje exista o no la cuenta
         throw ValidationException::withMessages([
-            'email' => [__($status)],
+            'email' => ['El enlace no es válido o ya venció. Solicita uno nuevo.'],
         ]);
     }
 }

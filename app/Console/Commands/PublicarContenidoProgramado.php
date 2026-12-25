@@ -68,6 +68,7 @@ class PublicarContenidoProgramado extends Command
         Cache::forget('devocional-categorias');
         Cache::forget('devocional-autores');
         Cache::forget('search-categorias-series');
+        Cache::forget('search-autores');
         Cache::forget('estudios-list');
 
         return Command::SUCCESS;

@@ -55,6 +55,7 @@ class DevocionalController extends Controller
         Cache::forget('devocional-categorias');
         Cache::forget('devocional-autores');
         Cache::forget('search-categorias-series');
+        Cache::forget('search-autores');
         Cache::forget('estudios-list');
     }
 
@@ -271,12 +272,14 @@ class DevocionalController extends Controller
         [$todasLasCategorias, $series] = Cache::remember('search-categorias-series', 3600, function () {
             $todasLasCategorias = Devocional::whereNotNull('categoria')
                 ->where('categoria', '!=', '')
+                ->where('hidden', false)
                 ->selectRaw('categoria, COUNT(*) as count')
                 ->groupBy('categoria')
                 ->get();
 
             $categoriasRaw = Devocional::whereNotNull('categoria')
                 ->where('categoria', '!=', '')
+                ->where('hidden', false)
                 ->selectRaw('categoria, serie, COUNT(*) as count')
                 ->groupBy('categoria', 'serie')
                 ->get();
@@ -299,8 +302,9 @@ class DevocionalController extends Controller
             return [$this->categoriesWithDescriptions($todasLasCategorias), array_values($series)];
         });
 
-        $autores = Cache::remember('devocional-autores', 3600, fn () => Devocional::whereNotNull('autor')
+        $autores = Cache::remember('search-autores', 3600, fn () => Devocional::whereNotNull('autor')
             ->where('autor', '!=', '')
+            ->where('hidden', false)
             ->groupBy('autor')
             ->selectRaw('autor, COUNT(*) as count')
             ->get()

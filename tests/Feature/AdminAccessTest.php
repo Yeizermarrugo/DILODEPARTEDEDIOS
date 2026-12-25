@@ -113,7 +113,7 @@ class AdminAccessTest extends TestCase
         Notification::fake();
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->patch('/settings/profile', ['name' => 'X', 'email' => 'nuevo@example.com']);
+        $this->actingAs($admin)->patch('/settings/profile', ['name' => 'X', 'email' => 'nuevo@example.com', 'current_password' => 'password']);
         Notification::assertSentTo($admin, VerifyEmail::class);
 
         $this->post('/logout');
