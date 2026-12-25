@@ -91,27 +91,41 @@ class NotificarDevocionalDiario extends Command
 
         return html_entity_decode(strip_tags(substr($contenido, 0, 80)), ENT_QUOTES | ENT_HTML5, 'UTF-8') . '...';
     }
+
     private function notificar($visitors, $contenido, string $titulo, string $url, string $etiqueta = 'h1'): void
     {
-        try {
-            $cuerpo = $this->extraerTitulo($contenido->contenido ?? '', $etiqueta);
+        $notification = new NuevoContenidoNotification(
+            titulo: $titulo,
+            cuerpo: $this->extraerTitulo($contenido->contenido ?? '', $etiqueta),
+            url: $url
+        );
 
-            Notification::send(
-                $visitors,
-                new NuevoContenidoNotification(
-                    titulo: $titulo,
-                    cuerpo: $cuerpo,
-                    url: $url
-                )
-            );
+        $enviados = 0;
+        $errores = [];
 
-            $contenido->update(['notificado_at' => now()]);
-        } catch (\Exception $e) {
-            Log::error('devocional:notificar-diario falló', [
-                'tipo'  => $titulo,
-                'id'    => $contenido->id,
-                'error' => $e->getMessage(),
+        // Uno por uno: una suscripción rota no debe cortar el envío a los demás
+        foreach ($visitors as $visitor) {
+            try {
+                Notification::send($visitor, $notification);
+                $enviados++;
+            } catch (\Throwable $e) {
+                $errores[] = $e->getMessage();
+            }
+        }
+
+        if ($errores) {
+            Log::error('devocional:notificar-diario con fallos', [
+                'tipo'     => $titulo,
+                'id'       => $contenido->id,
+                'enviados' => $enviados,
+                'fallidos' => count($errores),
+                'error'    => $errores[0],
             ]);
+        }
+
+        // Si nada salió (p. ej. claves VAPID mal), queda pendiente para el siguiente minuto
+        if ($enviados > 0) {
+            $contenido->update(['notificado_at' => now()]);
         }
     }
 }

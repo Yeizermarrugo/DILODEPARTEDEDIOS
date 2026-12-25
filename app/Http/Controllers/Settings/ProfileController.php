@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Notifications\CorreoDeCuentaCambiado;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,7 +32,8 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $previousEmail = $request->user()->email;
+        $request->user()->fill($request->safe()->only(['name', 'email']));
 
         $emailChanged = $request->user()->isDirty('email');
 
@@ -41,7 +44,9 @@ class ProfileController extends Controller
         $request->user()->save();
 
         if ($emailChanged) {
-            $request->user()->sendEmailVerificationNotification();
+            // El cambio ya está guardado: un fallo de correo se registra, no rompe la respuesta
+            rescue(fn () => Notification::route('mail', $previousEmail)->notify(new CorreoDeCuentaCambiado));
+            rescue(fn () => $request->user()->sendEmailVerificationNotification());
         }
 
         return to_route('profile.edit');

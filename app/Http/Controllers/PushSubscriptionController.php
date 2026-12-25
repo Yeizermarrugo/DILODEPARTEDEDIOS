@@ -22,9 +22,11 @@ class PushSubscriptionController extends Controller
     public function subscribe(Request $request)
     {
         $request->validate([
-            'endpoint'  => 'required|url|max:500',
-            'publicKey' => 'nullable|string|max:200',
-            'authToken' => 'nullable|string|max:100',
+            'endpoint'  => 'required|url:https|max:500',
+            // Claves del navegador en base64: 65 bytes (p256dh) y 16 bytes (auth)
+            'publicKey' => ['required', 'string', 'regex:/^[A-Za-z0-9_\-+\/]{87}=?$/'],
+            'authToken' => ['required', 'string', 'regex:/^[A-Za-z0-9_\-+\/]{22}(==)?$/'],
+            'contentEncoding' => 'nullable|in:aesgcm,aes128gcm',
         ]);
 
         $host = parse_url($request->endpoint, PHP_URL_HOST);

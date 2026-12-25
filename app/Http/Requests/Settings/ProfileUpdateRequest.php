@@ -27,6 +27,11 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+
+            // El correo permite recuperar la cuenta: cambiarlo exige la contraseña
+            'current_password' => $this->input('email') === $this->user()->email
+                ? ['exclude']
+                : ['required', 'string', 'current_password'],
         ];
     }
 }

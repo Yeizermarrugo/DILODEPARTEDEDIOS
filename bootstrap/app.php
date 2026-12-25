@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,6 +23,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(AddStaticCacheHeaders::class);
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
         $middleware->redirectUsersTo(fn ($request) => $request->user()->homePath());
+
+        // Sin X-Forwarded-Host: el cliente podría elegir el dominio de los enlaces generados
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO);
+
+        // Cambiar la contraseña invalida las demás sesiones abiertas
+        $middleware->authenticateSessions();
 
         $middleware->validateCsrfTokens(except: [
             'devocionales/*/view',

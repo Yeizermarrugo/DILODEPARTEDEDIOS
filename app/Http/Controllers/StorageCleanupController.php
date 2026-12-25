@@ -49,7 +49,7 @@ class StorageCleanupController extends Controller
         foreach ($paths as $path) {
             $valid = false;
             foreach ($allowedFolders as $folder) {
-                if (str_starts_with($path, $folder.'/')) {
+                if (str_starts_with($path, $folder.'/') && ! str_contains($path, '..')) {
                     $valid = true;
                     break;
                 }
