@@ -11,6 +11,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
 use Stevebauman\Location\Facades\Location;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 class TrackDevocionalView implements ShouldQueue
 {
@@ -22,16 +23,15 @@ class TrackDevocionalView implements ShouldQueue
     public function __construct(
         private string $devocionalId,
         private string $ipToSave,
-        private string $rawIp,
         private string $browser,
         private string $platform,
-        private string $localTime,
         private bool   $isWorkIp,
     ) {}
 
     public function handle(): void
     {
-        $loc = Location::get($this->rawIp);
+        // Al servicio externo solo llega la IP sin la parte que identifica al lector
+        $loc = Location::get(IpUtils::anonymize($this->ipToSave));
 
         $view = new DevocionalView();
         $view->timestamps     = false;
@@ -42,8 +42,8 @@ class TrackDevocionalView implements ShouldQueue
         $view->browser        = $this->browser;
         $view->platform       = $this->platform;
         $view->accepted_terms = true;
-        $view->created_at     = $this->localTime;
-        $view->updated_at     = $this->localTime;
+        $view->created_at     = now();
+        $view->updated_at     = now();
         $view->save();
 
         $shouldIncrement = false;

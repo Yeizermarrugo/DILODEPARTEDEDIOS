@@ -7,6 +7,7 @@ use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Password::defaults(fn () => Password::min(12));
+
         // El token viaja en este enlace: su dominio sale de APP_URL, nunca de la petición
         ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim((string) config('app.url'), '/').route('password.reset', [
             'token' => $token,

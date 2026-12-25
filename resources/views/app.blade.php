@@ -128,7 +128,9 @@
         }
     </style>
 
-    <script src="https://analytics.ahrefs.com/analytics.js" data-key="tH+o+/Cdpn18Efh2crVnhQ" async></script>
+    @unless (\App\Support\PrivatePage::matches(request()))
+        <script src="https://analytics.ahrefs.com/analytics.js" data-key="tH+o+/Cdpn18Efh2crVnhQ" async></script>
+    @endunless
 
     @inertia
 </body>

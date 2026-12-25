@@ -10,7 +10,7 @@ class YouTubeController extends Controller
 {
     public function latestVideos()
     {
-        $channelId  = env('YOUTUBE_CHANNEL_ID');
+        $channelId  = config('services.youtube.channel_id');
         $maxResults = 50;
 
         $cacheKey = 'yt-clases-latest';
@@ -19,21 +19,20 @@ class YouTubeController extends Controller
 
         if (!$videos) {
             try {
-                $apiKey  = env('YOUTUBE_API_KEY');
+                $apiKey  = (string) config('services.youtube.key');
                 $url     = "https://www.googleapis.com/youtube/v3/search";
 
-                $response = Http::timeout(8)->get($url, [
+                $response = Http::timeout(8)->withHeaders(['X-goog-api-key' => $apiKey])->get($url, [
                     'order'      => 'date',
                     'part'       => 'snippet',
                     'channelId'  => $channelId,
                     'maxResults' => $maxResults,
                     'type'       => 'video',
-                    'key'        => $apiKey,
                 ]);
 
                 if (!$response->successful()) {
                     Log::warning('YouTube API error', ['status' => $response->status(), 'body' => $response->body()]);
-                    return response()->json(['items' => [], 'pageInfo' => ['totalResults' => 0]]);
+                    return $this->emptyResult($cacheKey);
                 }
 
                 $data  = $response->json();
@@ -46,10 +45,19 @@ class YouTubeController extends Controller
                 Cache::put($cacheKey, $videos, 1800);
             } catch (\Throwable $e) {
                 Log::error('YouTube API timeout/error', ['error' => $e->getMessage()]);
-                return response()->json(['items' => [], 'pageInfo' => ['totalResults' => 0]]);
+                return $this->emptyResult($cacheKey);
             }
         }
 
         return response()->json($videos);
+    }
+
+    /** Recuerda el fallo unos minutos: si no, cada visita esperaría de nuevo a YouTube. */
+    private function emptyResult(string $cacheKey)
+    {
+        $empty = ['items' => [], 'pageInfo' => ['totalResults' => 0]];
+        Cache::put($cacheKey, $empty, 300);
+
+        return response()->json($empty);
     }
 }

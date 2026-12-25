@@ -41,6 +41,11 @@ return [
         'public_key' => env('EPAYCO_PUBLIC_KEY'),
     ],
 
+    'youtube' => [
+        'key' => env('YOUTUBE_API_KEY'),
+        'channel_id' => env('YOUTUBE_CHANNEL_ID'),
+    ],
+
     'tinymce' => [
         'key' => env('TINYMCE_API_KEY'),
     ],

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\User;
 use App\Notifications\CorreoDeCuentaCambiado;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -63,15 +64,16 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        if ($user->isLastAdmin()) {
-            throw ValidationException::withMessages([
-                'password' => 'Eres el único administrador. Asigna otro antes de eliminar tu cuenta.',
-            ]);
-        }
+        User::withAdminsLocked(function () use ($user) {
+            if ($user->isLastAdmin()) {
+                throw ValidationException::withMessages([
+                    'password' => 'Eres el único administrador. Asigna otro antes de eliminar tu cuenta.',
+                ]);
+            }
 
-        Auth::logout();
-
-        $user->delete();
+            Auth::logout();
+            $user->delete();
+        });
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
