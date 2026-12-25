@@ -42,13 +42,13 @@ php artisan usuario:crear {email} [--nombre=] [--admin]   # Create account + ema
 php artisan usuario:admin {email} [--quitar]              # Grant/revoke panel access
 ```
 
-No backend or frontend test suite — verify changes visually in the browser.
+Backend tests: `php artisan test` (SQLite in memory). There is no frontend test suite — verify UI changes visually in the browser.
 
 ---
 
 ## Stack
 
-**Laravel 12** + **Inertia.js v2** + **React 19** + **TypeScript 5.7** + **Vite 6** + **Tailwind CSS v4** + **MUI 7**
+**Laravel 12** + **Inertia.js v2** + **React 19** + **TypeScript 5.7** + **Vite 6** + **Tailwind CSS v4**
 
 Inertia bridges backend and frontend: controllers call `Inertia::render('PageName', $props)` and React page components in `resources/js/pages/` render them as SPA transitions. No REST API for page navigation.
 
@@ -56,7 +56,6 @@ Inertia bridges backend and frontend: controllers call `Inertia::render('PageNam
 | Library | Version | Use |
 |---------|---------|-----|
 | `@inertiajs/react` | 2.0 | SPA routing bridge |
-| `@mui/material` | 7.2 | Material UI components |
 | `@radix-ui/*` | various | Headless UI primitives |
 | `@tinymce/tinymce-react` | 6.2 | Rich text editor for content |
 | `dompurify` | 3.4 | Client-side HTML sanitization |
@@ -106,7 +105,7 @@ A single table serves three content types, distinguished by `is_devocional`:
 - **Fillable:** `contenido`, `imagen`, `categoria`, `autor`, `is_devocional`, `serie`, `created_at`, `ensenanza_id`, `pdf`, `instagram`, `tiktok`, `notificado_at`, `short_code`, `shares_count`
 - **Casts:** `is_devocional` → int, `created_at` → datetime
 - **Relationships:** `ensenanza()` → belongsTo Ensenanza
-- **Scopes:** `scopeSoloEnsenanzas()` → where serie='Series' AND is_devocional IN [1,2]
+- **Scopes:** `scopeSoloDevocionales()`, `scopeInAudioFolder($month)`
 - **Key columns:** `views_count`, `shares_count`, `short_code` (8-char alphanumeric), `notificado_at`
 
 #### `Ensenanza` → `ensenanzas`
@@ -131,7 +130,6 @@ A single table serves three content types, distinguished by `is_devocional`:
 #### `ContactMessage` → `contact_messages`
 - **Fillable:** `name`, `email`, `whatsapp`, `subject`, `body`, `read_at`, `archived_at`
 - **Casts:** `read_at`, `archived_at` → datetime
-- **Scopes:** `scopeUnread()` → whereNull('read_at')
 - **Dashboard query:** filters `whereNull('archived_at')`, latest 50
 
 #### `Donation` → `donations`
@@ -163,7 +161,7 @@ A single table serves three content types, distinguished by `is_devocional`:
 | Method | Path | Handler | Auth | Notes |
 |--------|------|---------|------|-------|
 | GET | `/` | Inertia 'welcome' | — | Home/hero |
-| GET | `/dashboard` | Inline closure | ✓ | Stats, recientes, contactMessages |
+| GET | `/dashboard` | `DashboardController` | ✓ | Stats, recientes, contactMessages |
 | GET | `/about` | Inertia 'About' | — | |
 | GET | `/contacto` | Inertia 'Contacto' | — | Contact form page |
 | GET | `/devocionales` | Inertia 'Devocionals' | — | |
@@ -172,8 +170,8 @@ A single table serves three content types, distinguished by `is_devocional`:
 | GET | `/devocionales/categoria/{categoria}` | `DevocionalController@porCategoria` | — | |
 | GET | `/devocional/{id}` | `DevocionalController@details` | — | name: `devocional.details` |
 | GET | `/estudio-biblico/{id}` | `DevocionalController@details` | — | name: `estudio-biblico.details` |
-| POST | `/devocionales/{id}/view` | `DevocionalController@trackView` | — | throttle 20/1min |
-| POST | `/privacy/accept` | `DevocionalController@acceptPrivacy` | — | |
+| POST | `/devocionales/{id}/view` | `DevocionalViewController@trackView` | — | throttle 20/1min |
+| POST | `/privacy/accept` | `DevocionalViewController@acceptPrivacy` | — | |
 | GET | `/devocionals-latest` | `DevocionalController@latest` | — | JSON, last 5 |
 | GET | `/estudios` | Inertia 'Estudios' | — | |
 | GET | `/estudiosbiblicos` | `DevocionalController@estudios` | — | JSON, cached 1h |
@@ -189,10 +187,10 @@ A single table serves three content types, distinguished by `is_devocional`:
 | GET | `/gracias` | Inertia 'ThanksPage' | — | name: `payment.thanks` |
 | GET | `/devocionalesAgregar` | Inertia 'DevocionalesForm' create | ✓ | |
 | GET | `/devocionales-editar/{id}` | Inertia 'DevocionalesForm' edit | ✓ | |
-| POST | `/devocionalesadd` | `DevocionalController@store` | ✓ | |
-| PUT | `/devocionales/{id}` | `DevocionalController@update` | ✓ | |
-| GET | `/devocionales/{id}` | `DevocionalController@showJson` | ✓ | JSON for admin edit |
-| GET | `/devocionales-edit` | `DevocionalController@adminIndex` | ✓ | Admin panel |
+| POST | `/devocionalesadd` | `DevocionalAdminController@store` | ✓ | |
+| PUT | `/devocionales/{id}` | `DevocionalAdminController@update` | ✓ | |
+| GET | `/devocionales/{id}` | `DevocionalAdminController@showJson` | ✓ | JSON for admin edit |
+| GET | `/devocionales-edit` | `DevocionalAdminController@adminIndex` | ✓ | Admin panel |
 | POST | `/upload-image` | `ImageUploadController@store` | ✓ | S3, returns URL |
 | POST | `/upload-post-image` | `ImageUploadController@post` | ✓ | S3 + DB record |
 | POST | `/upload-pdf` | `PdfUploadController@store` | ✓ | S3, 10MB max |
@@ -235,9 +233,12 @@ Auth routes in `routes/auth.php`; settings routes in `routes/settings.php`.
 
 | Controller | Key Methods |
 |-----------|------------|
-| `DevocionalController` | `index()` list+filter, `details($id)` Inertia page, `store()` create+purify, `update()` edit+purify, `trackView()` analytics, `estudios()` JSON, `adminIndex()` admin panel, `showJson($id)` |
+| `DevocionalController` | Public pages: `index()` list+filter, `searchCategories()`, `porCategoria()`, `latest()`, `estudios()` JSON, `details($id)` Inertia page |
+| `DevocionalAdminController` | Panel: `adminIndex()`, `showJson($id)`, `store()` create+purify, `update()` edit+purify, `toggleHidden()` |
+| `DevocionalViewController` | `trackView()` analytics, `acceptPrivacy()` |
+| `DashboardController` | Dashboard stats, recent content and contact messages |
 | `EnsenanzaController` | `index()` list with episodes, `details($id)` Inertia page, `listSimple()` dropdown list, `store()` create, `update()` edit |
-| `ContactController` | `store()` save+email, `index()` paginated list, `markRead($id)` set read_at if null, `archive($id)` set archived_at, `unreadCount()` |
+| `ContactController` | `store()` save+email, `markRead($id)` set read_at if null, `archive($id)` set archived_at |
 | `LikeController` | `show()` count+state, `toggle()` like/unlike (visitor_hash, IP anonymization) |
 | `ShortUrlController` | `redirect($code)` → 302, `getOrCreate()` lazy generate, `trackShare()` increment shares |
 | `TTSController` | `voiceRss()` proxy VoiceRSS→cache MP3, `voices()` list voices |
@@ -252,7 +253,7 @@ Auth routes in `routes/auth.php`; settings routes in `routes/settings.php`.
 | `SitemapController` | Generates XML sitemap |
 
 ### Key implementation details
-- **HTML sanitization:** `DevocionalController` runs `HTMLPurifier` on `contenido` before store/update. `DOMPurify` also used client-side before TinyMCE renders.
+- **HTML sanitization:** `DevocionalAdminController` runs `HTMLPurifier` (`App\Support\ContentSanitizer`) on `contenido` before store/update. `DOMPurify` also used client-side before TinyMCE renders.
 - **View tracking:** IP anonymized (last octet → `.0`). Throttled 1 view/IP/hour via DB index. Browser+platform detected via `jenssegers/agent`. Dispatched via `TrackDevocionalView` job.
 - **Like hashing:** `visitor_hash = SHA256(visitor_uuid + "|" + content_id + "|" + content_type)` — no PII in DB.
 - **Short URLs:** 8-char alphanumeric codes stored on `devocionals.short_code` and `ensenanzas.short_code`. Lazy-generated on first share via `ShortCodeService`.
@@ -275,7 +276,6 @@ Auth routes in `routes/auth.php`; settings routes in `routes/settings.php`.
 | `Contacto.tsx` | `/contacto` | Contact form (posts to `/api/contact`) |
 | `Devocionals.tsx` | `/devocionales` | Filters, search, sort (latest/likes/views/shares), pagination |
 | `DevocionalDetailsPage.tsx` | `/devocional/{id}`, `/estudio-biblico/{id}` | Full detail with TTS, likes, share, view tracking, meta SEO |
-| `DevocionalDetails.tsx` | — | Embedded component (not a direct Inertia page) |
 | `DevocionalesForm.tsx` | create/edit | Auth required; `mode` prop = 'create' \| 'edit'; TinyMCE editor |
 | `Edit.tsx` | `/devocionales-edit` | Admin panel; separate pagination for devocionals/estudios/hidden |
 | `Estudios.tsx` | `/estudios` | Bible studies listing |
@@ -298,30 +298,23 @@ Auth routes in `routes/auth.php`; settings routes in `routes/settings.php`.
 
 | Component | Purpose |
 |-----------|---------|
-| `DevocionalCard.tsx` | Content card for devotional preview with category color mapping |
 | `EnsenanzaCard.tsx` | Card for teaching series with expandable episode list |
 | `CardNew.tsx` | Main content card; includes LikeButton + ShareButton (compact) |
 | `CoverflowCarousel.tsx` | 3D coverflow-style carousel |
-| `FilterBar.tsx` | Filter/search bar |
 | `TextToSpeechButton.tsx` | TTS trigger button |
-| `TextToSpeechAudioPlayer.tsx` | TTS audio player UI |
 | `LikeButton.tsx` | Heart icon like with flying-heart animation; props: `type`, `id`, `variant ('default'\|'compact')` |
 | `ShareButton.tsx` | Web Share API with clipboard fallback; `variant='default'` shows count, `'compact'` hides it |
 | `PushSubscribeButton.tsx` | Web push opt-in (mounted globally in `app.tsx`) |
 | `PrivacyBanner.tsx` | Privacy consent banner (mounted globally) |
 | `PullToRefresh.tsx` | Mobile pull-to-refresh gesture |
 | `ImageUpload.tsx` | File input with S3 upload + preview |
-| `Paginator.tsx` | Pagination controls |
 | `PageHero.tsx` | Hero banner |
 | `PageLayout.tsx` | Layout wrapper |
 | `Header.tsx` / `Footer.tsx` | Public navigation and footer |
 | `app-shell.tsx` / `app-sidebar.tsx` / `app-header.tsx` | Auth layout (sidebar, breadcrumbs) |
-| `LoaderBook.tsx` / `Spinner.tsx` | Loading states |
-| `ui/*` | shadcn/Radix primitives: dialog, sheet, badge, button, select, collapsible, navigation-menu, sidebar, etc. |
+| `LoaderBook.tsx` | Loading states |
+| `ui/*` | shadcn/Radix primitives: dialog, sheet, button, sidebar, etc. |
 | `ui/FilterSheet.tsx` | Mobile filter sheet overlay |
-| `dashboard/Devocionales.tsx` | Admin devocional management panel |
-| `dashboard/DevocionalesEdit.tsx` | Edit form within admin panel |
-| `dashboard/Post.tsx` | Post image management panel |
 | `main.tsx` | Hero/home page main content section |
 | `LibroList.tsx` | Book list for Libreria page |
 | `ObrasList.tsx` | Works list for Obras page |

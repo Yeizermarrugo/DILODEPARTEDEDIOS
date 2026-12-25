@@ -78,14 +78,6 @@ class Devocional extends Model
     const TYPE_SERIE     = 2;
     const TYPE_ESTUDIO   = 3;
 
-    /**
-     * Scope: solo episodios de series (is_devocional = 2, tienen ensenanza_id)
-     */
-    public function scopeSoloEnsenanzas($query)
-    {
-        return $query->where('is_devocional', self::TYPE_SERIE);
-    }
-
     public function scopeSoloDevocionales($query)
     {
         return $query->where('is_devocional', self::TYPE_DEVOCIONAL);

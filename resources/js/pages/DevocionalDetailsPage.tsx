@@ -90,7 +90,7 @@ const StudyNavigation = ({ nav }: { nav: StudyNav }) => {
                 {nav.prev ? (
                     <Link
                         href={`/estudio-biblico/${nav.prev.id}`}
-                        className={`study-nav__btn study-nav__btn--prev${nav.prev.crosses_book ? 'study-nav__btn--cross-book' : ''}`}
+                        className={`study-nav__btn study-nav__btn--prev${nav.prev.crosses_book ? ' study-nav__btn--cross-book' : ''}`}
                         title={nav.prev.crosses_book ? `Libro anterior: ${nav.prev.categoria}` : 'Estudio anterior'}
                     >
                         <ChevronLeft className="study-nav__icon" size={20} />
@@ -117,7 +117,7 @@ const StudyNavigation = ({ nav }: { nav: StudyNav }) => {
                 {nav.next ? (
                     <Link
                         href={`/estudio-biblico/${nav.next.id}`}
-                        className={`study-nav__btn study-nav__btn--next${nav.next.crosses_book ? 'study-nav__btn--cross-book' : ''}`}
+                        className={`study-nav__btn study-nav__btn--next${nav.next.crosses_book ? ' study-nav__btn--cross-book' : ''}`}
                         title={nav.next.crosses_book ? `Siguiente libro: ${nav.next.categoria}` : 'Siguiente estudio'}
                     >
                         <span className="study-nav__label">
@@ -348,7 +348,7 @@ const DevocionalDetailsPage = (props: Props) => {
         <div className="dd-page">
             {/* Tenue: es una página de lectura */}
             <ChristmasSnow subtle />
-            <a href={backHref} className={`dd-back-btn${pastHero ? 'dd-back-btn--scrolled' : ''}`}>
+            <a href={backHref} className={`dd-back-btn${pastHero ? ' dd-back-btn--scrolled' : ''}`}>
                 <ArrowLeft size={14} /> Atrás
             </a>
 

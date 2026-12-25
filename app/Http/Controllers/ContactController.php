@@ -39,12 +39,6 @@ class ContactController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function index(): JsonResponse
-    {
-        $messages = ContactMessage::latest()->paginate(20);
-        return response()->json($messages);
-    }
-
     public function markRead(int $id): JsonResponse
     {
         $msg = ContactMessage::findOrFail($id);
@@ -59,10 +53,5 @@ class ContactController extends Controller
         $msg = ContactMessage::findOrFail($id);
         $msg->update(['archived_at' => now()]);
         return response()->json(['ok' => true]);
-    }
-
-    public function unreadCount(): JsonResponse
-    {
-        return response()->json(['count' => ContactMessage::unread()->count()]);
     }
 }
