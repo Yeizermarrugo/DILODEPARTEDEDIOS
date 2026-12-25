@@ -12,14 +12,10 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\StorageCleanupController;
 use App\Http\Controllers\TTSController;
 use App\Http\Controllers\YouTubeController;
-use App\Models\DevocionalView;
-use App\Models\Donation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use Stevebauman\Location\Facades\Location;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -192,8 +188,7 @@ Route::post('/upload-post-image', [ImageUploadController::class, 'post'])->middl
 Route::get('/post-images', [PostController::class, 'index']);
 Route::delete('/post-image/{id}', [PostController::class, 'delete'])->middleware(['auth', 'verified']);
 
-Route::get('/api/tts', [TTSController::class, 'voiceRss']);
-Route::post('/api/tts', [TTSController::class, 'voiceRss']);
+Route::post('/api/tts', [TTSController::class, 'voiceRss'])->middleware('throttle:60,1,tts');
 Route::get('/api/tts/voices', [TTSController::class, 'voices']);
 
 
@@ -223,127 +218,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Trackviews
 Route::post('/devocionales/{id}/view', [DevocionalController::class, 'trackView'])
-    ->middleware('throttle:20,1');
-Route::post('/privacy/accept', [DevocionalController::class, 'acceptPrivacy']);
-
-Route::get('/reparar-ciudades', function () {
-    $viewsSinCiudad = DevocionalView::whereNull('city')->get();
-    $contador = 0;
-
-    foreach ($viewsSinCiudad as $view) {
-        // Ignoramos IPs locales porque no tienen ubicación geográfica
-        if ($view->ip_address !== '127.0.0.1' && $view->ip_address !== '127.0.0.0' && !str_ends_with($view->ip_address, '.0')) {
-
-            $loc = Location::get($view->ip_address);
-
-            if ($loc && $loc->cityName) {
-                $view->timestamps = false; // Para no alterar created_at
-                $view->city = $loc->cityName;
-                $view->country = $loc->countryName;
-                $view->save();
-                $contador++;
-            }
-        }
-    }
-
-    return "Se actualizaron $contador registros con éxito.";
-});
+    ->middleware('throttle:20,1,view');
+Route::post('/privacy/accept', [DevocionalController::class, 'acceptPrivacy'])->middleware('throttle:10,1,privacy');
 
 Route::get('/content-usage', function () {
     return Inertia::render('PaginaLegal');
 });
 
 Route::post('/recaudo/confirmacion', [PaymentController::class, 'confirmation'])->name('epayco.confirmation');
-// routes/web.php
-
-Route::get('/donacion-by-params', function (Request $request) {
-    $ref = $request->query('ref_payco') ?? $request->query('x_ref_payco');
-
-    if (!$ref) {
-        return response()->json(['error' => 'Sin parámetros'], 400);
-    }
-
-    // Campos PII que nunca deben exponerse públicamente
-    $piiFields = [
-        'x_customer_name',
-        'x_customer_lastname',
-        'x_customer_email',
-        'x_customer_phone',
-        'x_customer_document',
-        'x_customer_ip',
-        'x_customer_movil',
-    ];
-
-    $safeResponse = function ($donacion) use ($piiFields) {
-        $raw = $donacion->raw_response;
-        if (is_string($raw)) {
-            $raw = json_decode($raw, true) ?? [];
-        }
-        foreach ($piiFields as $field) {
-            unset($raw[$field]);
-        }
-        return ['raw_response' => $raw];
-    };
-
-    $cacheKey = "donation-ref-{$ref}";
-
-    $result = Cache::remember($cacheKey, 300, function () use ($ref, $safeResponse) {
-        // 1. Buscar en BD local primero
-        $donacion = \App\Models\Donation::where('ref_payco', $ref)
-            ->orWhere('ref_payco_hash', $ref)
-            ->orWhere('transaction_id', $ref)
-            ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(raw_response, '$.x_ref_payco')) = ?", [$ref])
-            ->first();
-
-        if ($donacion) {
-            return ['status' => 'found', 'data' => $safeResponse($donacion)];
-        }
-
-        // 2. Si no está en BD, consultar API de ePayco directamente
-        try {
-            $apiResponse = \Illuminate\Support\Facades\Http::get(
-                "https://secure.epayco.co/validation/v1/reference/{$ref}"
-            );
-
-            if ($apiResponse->successful()) {
-                $body = $apiResponse->json();
-
-                if (isset($body['data']) && $body['success'] === true) {
-                    $d = $body['data'];
-
-                    $donacion = \App\Models\Donation::updateOrCreate(
-                        ['ref_payco' => (string) $d['x_ref_payco']],
-                        [
-                            'ref_payco_hash' => $ref,
-                            'transaction_id' => (string) $d['x_transaction_id'],
-                            'amount'         => $d['x_amount'],
-                            'currency'       => $d['x_currency_code'],
-                            'status'         => $d['x_transaction_state'],
-                            'description'    => $d['x_description'],
-                            'bank_name'      => $d['x_bank_name'],
-                            'customer_name'  => trim(($d['x_customer_name'] ?? '') . ' ' . ($d['x_customer_lastname'] ?? '')),
-                            'customer_email' => $d['x_customer_email'] ?? null,
-                            'raw_response'   => $d,
-                        ]
-                    );
-
-                    return ['status' => 'found', 'data' => $safeResponse($donacion)];
-                }
-            }
-        } catch (\Exception $e) {
-            Log::error("Error consultando ePayco API", ['error' => $e->getMessage(), 'ref' => $ref]);
-        }
-
-        return ['status' => 'not_found'];
-    });
-
-    if ($result['status'] === 'not_found') {
-        Cache::forget($cacheKey); // no cachear 404s
-        return response()->json(['error' => 'No encontrado'], 404);
-    }
-
-    return response()->json($result['data']);
-});
+Route::get('/donacion-by-params', [PaymentController::class, 'receipt'])->middleware('throttle:30,1,receipt');
 
 Route::get('/gracias', function () {
     return inertia('ThanksPage');

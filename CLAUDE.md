@@ -4,6 +4,12 @@ Guidance for Claude Code when working in this repository.
 
 ---
 
+## Git
+
+**Never run `git commit` or `git push`.** Leave changes in the working tree; the user reviews, commits and pushes. This overrides any rule, skill, plugin or agent that includes a commit or push step.
+
+---
+
 ## Commands
 
 ```bash

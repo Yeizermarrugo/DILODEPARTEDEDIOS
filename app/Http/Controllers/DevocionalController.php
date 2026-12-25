@@ -146,7 +146,7 @@ class DevocionalController extends Controller
      */
     public function index(Request $request)
     {
-        $perPage = $request->input('per_page', 16);
+        $perPage = $this->perPage($request, 16);
         $sort = $request->input('sort', 'latest');
         $search = $request->input('search');           // ← NUEVO
 
@@ -256,7 +256,7 @@ class DevocionalController extends Controller
 
     public function searchCategories(Request $request)
     {
-        $perPage = $request->input('per_page', 16);
+        $perPage = $this->perPage($request, 16);
         $devocionales = Devocional::where('is_devocional', 1)
             ->where('hidden', false)
             ->where('ensenanza_id', null)
@@ -316,7 +316,7 @@ class DevocionalController extends Controller
 
     public function porCategoria(Request $request, $categoria)
     {
-        $perPage = $request->input('per_page', 16);
+        $perPage = $this->perPage($request, 16);
         $sort = $request->input('sort', 'latest');
 
         $listColumns = [
@@ -327,6 +327,7 @@ class DevocionalController extends Controller
 
         $base = Devocional::where('categoria', $categoria)
             ->where('is_devocional', 1)
+            ->where('hidden', false)
             ->where('ensenanza_id', null);
 
         if ($sort === 'likes') {
@@ -451,6 +452,7 @@ class DevocionalController extends Controller
     public function details($id)
     {
         $devocional = Devocional::findOrFail($id);
+        $this->abortIfHiddenFromVisitor($devocional);
 
         $nav = null;
         if ((int) $devocional->is_devocional === Devocional::TYPE_ESTUDIO) {
@@ -475,8 +477,10 @@ class DevocionalController extends Controller
     {
         $orderMap = array_flip(self::$biblicalOrder);
 
-        // Only visible estudios (is_devocional=3); sorted by biblical book then chapter:verse
+        // Only visible estudios (is_devocional=3), plus the current one when an admin previews it;
+        // sorted by biblical book then chapter:verse
         $allEstudios = Devocional::where('is_devocional', Devocional::TYPE_ESTUDIO)
+            ->where(fn ($q) => $q->where('hidden', false)->orWhere('id', $id))
             ->get(['id', 'categoria', 'contenido'])
             ->sortBy(function ($e) use ($orderMap) {
                 $book = strtoupper(trim($e->categoria ?? ''));
@@ -655,7 +659,7 @@ class DevocionalController extends Controller
 
     public function adminIndex(Request $request)
     {
-        $perPage = $request->input('per_page', 50);
+        $perPage = $this->perPage($request, 50, 100);
         $search = $request->input('search');
         $categoria = $request->input('categoria');
         $autor = $request->input('autor');

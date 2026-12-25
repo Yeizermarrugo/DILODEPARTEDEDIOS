@@ -132,16 +132,9 @@ export default function TextToSpeechButton({ contentId, html, onBlockChange }: P
                     ...csrfHeaders(),
                 },
                 body: JSON.stringify({
-                    texto: html,
-                    format: 'html',
                     content_id: contentId,
                     lang,
                     v: selectedVoice,
-                    blocks: readingBlocks.map((block) => ({
-                        index: block.index,
-                        kind: block.kind,
-                        text: block.text,
-                    })),
                 }),
             });
 

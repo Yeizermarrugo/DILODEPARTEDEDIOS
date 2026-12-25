@@ -73,12 +73,11 @@ class BulkUploadController extends Controller
     {
         $request->validate([
             'file'  => 'required|file|mimetypes:video/mp4,video/webm,video/quicktime|max:204800',
-            'folder' => 'sometimes|string|max:100',
         ]);
 
         /** @var FilesystemAdapter $disk */
         $disk   = Storage::disk('s3');
-        $folder = $this->storageFolder($request->input('folder', 'videos'));
+        $folder = $this->storageFolder('videos');
         $path   = $disk->putFile($folder, $request->file('file'), [
             'visibility' => 'public',
             'CacheControl' => 'public, max-age=31536000, immutable',
