@@ -116,7 +116,7 @@ Route::get('/devocionales', function () {
 Route::get('/devocionals-latest', [DevocionalController::class, 'latest']);
 Route::post('/devocionalesadd', [DevocionalController::class, 'store'])->middleware(['auth', 'verified', 'admin']);
 Route::post('/upload-image', [ImageUploadController::class, 'store'])->middleware(['auth', 'verified', 'admin']);
-Route::get('/devocionales-search', [DevocionalController::class, 'index']);
+Route::get('/devocionales-search', [DevocionalController::class, 'index'])->middleware('throttle:60,1,search');
 Route::get('/devocionales-searchCategories', [DevocionalController::class, 'searchCategories']);
 Route::get('/devocionales/categoria/{categoria}', [DevocionalController::class, 'porCategoria']);
 Route::get('/devocional/{id}', [DevocionalController::class, 'details'])->name('devocional.details');

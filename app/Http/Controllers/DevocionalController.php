@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Jenssegers\Agent\Agent;
+use Symfony\Component\HttpFoundation\IpUtils;
 use Stevebauman\Location\Facades\Location;
 use Throwable;
 
@@ -147,9 +148,10 @@ class DevocionalController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate(['search' => 'nullable|string|max:100', 'sort' => 'nullable|string|max:20']);
         $perPage = $this->perPage($request, 16);
         $sort = $request->input('sort', 'latest');
-        $search = $request->input('search');           // ← NUEVO
+        $search = $request->input('search');
 
         // ── Base query con filtro de búsqueda ──────────────────────────────
         $base = Devocional::where('is_devocional', 1)
@@ -663,6 +665,7 @@ class DevocionalController extends Controller
 
     public function adminIndex(Request $request)
     {
+        $request->validate(['search' => 'nullable|string|max:100']);
         $perPage = $this->perPage($request, 50, 100);
         $search = $request->input('search');
         $categoria = $request->input('categoria');
@@ -925,8 +928,9 @@ class DevocionalController extends Controller
 
     public function trackView(Request $request, $id)
     {
+        abort_unless(Devocional::where('hidden', false)->whereKey($id)->exists(), 404);
+
         $rawIp = $request->ip();
-        $localTime = $request->input('local_time');
         $agent = new Agent;
         $agent->setUserAgent($request->userAgent());
 
@@ -939,8 +943,7 @@ class DevocionalController extends Controller
         if ($isWorkIp) {
             $ipToSave = $rawIp;
         } else {
-            $ipParts = explode('.', $rawIp);
-            $ipToSave = (count($ipParts) === 4) ? implode('.', array_slice($ipParts, 0, 3)).'.0' : $rawIp;
+            $ipToSave = IpUtils::anonymize($rawIp);
         }
 
         // 3. REGLA ESPECIAL PARA TU EQUIPO (isWorkIp)
@@ -957,17 +960,15 @@ class DevocionalController extends Controller
         // 4. ANALÍTICA GENERAL (Filtro 1 hora para evitar duplicidad de logs rápida)
         $recentAnalytic = DevocionalView::where('devocional_id', $id)
             ->where('ip_address', $ipToSave)
-            ->where('created_at', '>', Carbon::parse($localTime)->subHour())
+            ->where('created_at', '>', now()->subHour())
             ->exists();
 
         if (! $recentAnalytic) {
             \App\Jobs\TrackDevocionalView::dispatch(
                 $id,
                 $ipToSave,
-                $rawIp,
                 $agent->browser().' '.$agent->version($agent->browser()),
                 $agent->platform(),
-                $localTime,
                 $isWorkIp,
             )->afterResponse();
 
@@ -983,16 +984,8 @@ class DevocionalController extends Controller
 
     public function acceptPrivacy(Request $request)
     {
-        $rawIp = $request->ip();
-
-        // Aplicamos la misma anonimización para encontrar el registro
-        $ipParts = explode('.', $rawIp);
-        if (count($ipParts) === 4) {
-            $ipParts[3] = '0';
-            $anonIp = implode('.', $ipParts);
-        } else {
-            $anonIp = $rawIp;
-        }
+        // La misma anonimización con la que se guardó el registro
+        $anonIp = IpUtils::anonymize($request->ip());
 
         // Actualizamos el registro más reciente de esta IP que esté en false
         DevocionalView::where('ip_address', $anonIp)

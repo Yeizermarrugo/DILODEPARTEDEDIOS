@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Devocional;
 use App\Models\Ensenanza;
 use App\Services\ShortCodeService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class ShortUrlController extends Controller
@@ -48,14 +49,15 @@ class ShortUrlController extends Controller
         ]);
     }
 
-    public function trackShare(string $type, string $id)
+    public function trackShare(Request $request, string $type, string $id)
     {
         // El type='ensenanza' indica un episodio de serie, pero el registro
         // vive en devocionals (el ID es un UUID de Devocional).
-        Devocional::where('id', $id)->increment('shares_count');
+        $devocional = Devocional::where('hidden', false)->findOrFail($id);
 
-        if ($type === 'estudio') {
-            Cache::forget('estudios-list');
+        // Una vez por IP y hora
+        if (Cache::add('share|'.$id.'|'.$request->ip(), true, 3600)) {
+            $devocional->increment('shares_count');
         }
 
         return response()->json(['ok' => true]);

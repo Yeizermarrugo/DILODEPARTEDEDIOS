@@ -24,13 +24,15 @@ class AsignarAdmin extends Command
 
         $revoke = (bool) $this->option('quitar');
 
-        if ($revoke && $user->isLastAdmin()) {
+        $changed = User::withAdminsLocked(fn () => ! ($revoke && $user->isLastAdmin())
+            && $user->forceFill(['is_admin' => ! $revoke])->save());
+
+        if (! $changed) {
             $this->error('Es el único administrador: el panel quedaría sin acceso.');
 
             return self::FAILURE;
         }
 
-        $user->forceFill(['is_admin' => ! $revoke])->save();
         $this->info($revoke ? 'Rol de administrador retirado.' : 'Ahora es administrador.');
 
         if (! $user->hasVerifiedEmail()) {

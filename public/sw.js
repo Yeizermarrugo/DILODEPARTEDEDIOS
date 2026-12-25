@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dilo-v5';
+const CACHE_NAME = 'dilo-v6';
 const STATIC_ASSETS = [
     '/icon-192.png',
     '/icon-512.png',
@@ -72,6 +72,8 @@ self.addEventListener('fetch', (event) => {
             fetch(event.request)
                 .then((response) => {
                     if (!response || response.status !== 200) return response;
+                    // Panel, cuenta y comprobantes: el servidor pide no guardarlos
+                    if (response.headers.get('Cache-Control')?.includes('no-store')) return response;
                     const clone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
                     return response;

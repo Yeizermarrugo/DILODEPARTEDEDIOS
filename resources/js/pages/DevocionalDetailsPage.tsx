@@ -293,17 +293,12 @@ const DevocionalDetailsPage = (props: Props) => {
         const devId = devocional?.id;
         if (!devId) return;
 
-        const d = new Date();
-        const pad = (n: number) => String(n).padStart(2, '0');
-        const local = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-
         fetch(`/devocionales/${devId}/view`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 ...csrfHeaders(),
             },
-            body: JSON.stringify({ local_time: local }),
         })
             .then((r) => r.json())
             .then((data: { status: string }) => {

@@ -58,24 +58,42 @@ class PaymentController extends Controller
             : response()->json(['raw_response' => $receipt]);
     }
 
-    private function fetchFromEpayco(string $ref): ?Donation
+    /** Datos de la transacción según ePayco, o null si no responde o no es de este comercio. */
+    private function queryEpayco(string $ref): ?array
     {
         try {
-            $response = Http::timeout(10)->get("https://secure.epayco.co/validation/v1/reference/{$ref}");
+            $response = Http::timeout(8)->get('https://secure.epayco.co/validation/v1/reference/'.rawurlencode($ref));
             $data = $response->json('data');
+        } catch (\Exception $e) {
+            Log::error('Error consultando ePayco API', ['error' => $e->getMessage(), 'ref' => $ref]);
 
-            if (! $response->successful() || $response->json('success') !== true || ! is_array($data)) {
-                return null;
-            }
+            return null;
+        }
 
-            $merchantId = (string) config('services.epayco.customer_id');
+        if (! $response->successful() || $response->json('success') !== true || ! is_array($data)) {
+            return null;
+        }
 
-            if ($merchantId === '' || (string) ($data['x_cust_id_cliente'] ?? '') !== $merchantId) {
-                Log::warning('Referencia ePayco de otro comercio', ['ref' => $ref]);
+        $merchantId = (string) config('services.epayco.customer_id');
 
-                return null;
-            }
+        if ($merchantId === '' || (string) ($data['x_cust_id_cliente'] ?? '') !== $merchantId) {
+            Log::warning('Referencia ePayco de otro comercio', ['ref' => $ref]);
 
+            return null;
+        }
+
+        return $data;
+    }
+
+    private function fetchFromEpayco(string $ref): ?Donation
+    {
+        $data = $this->queryEpayco($ref);
+
+        if ($data === null) {
+            return null;
+        }
+
+        try {
             return Donation::updateOrCreate(
                 ['ref_payco' => (string) $data['x_ref_payco']],
                 [
@@ -126,51 +144,51 @@ class PaymentController extends Controller
             return response()->json(['error' => 'Invalid signature'], 400);
         }
 
-        $states = [
-            1 => 'Aceptada',
-            2 => 'Rechazada',
-            3 => 'Pendiente',
-            4 => 'Fallida',
-            6 => 'Reversada'
-        ];
+        // La firma no cubre el estado ni los datos del donante: se toman de ePayco si responde
+        $verified = $this->queryEpayco((string) $x_ref_payco);
 
-        $cod_state = (int) $request->input('x_cod_transaction_state');
-        $status_text = $states[$cod_state] ?? 'Desconocido';
+        if ($verified !== null && (string) ($verified['x_ref_payco'] ?? '') !== (string) $x_ref_payco) {
+            $verified = null;
+        }
+
+        $data = $verified ?? $request->all();
+        $status_text = $this->statusFrom($data);
 
         try {
             DB::beginTransaction();
 
-            $donation = Donation::updateOrCreate(
-                ['ref_payco' => $x_ref_payco],
-                [
-                    'ref_payco_hash' => $request->input('x_ref_payco_hash'), // hash del JSON
-                    'transaction_id' => $x_transaction_id,
-                    'amount'         => $x_amount,
-                    'currency'       => $x_currency_code,
-                    'status'         => $status_text,
-                    'description'    => $request->input('x_description'),
+            $donation = Donation::where('ref_payco', $x_ref_payco)->lockForUpdate()->first()
+                ?? new Donation(['ref_payco' => $x_ref_payco]);
 
-                    // Campos de Auditoría extraídos de ePayco
-                    'bank_name'      => $request->input('x_bank_name'),
-                    'receipt_number' => $request->input('x_approval_code'), // Código de aprobación del banco
-                    'ip_address'     => $request->input('x_ip'),
+            if ($verified === null) {
+                Log::warning('Webhook ePayco sin verificar contra la API', ['ref' => $x_ref_payco, 'estado' => $status_text]);
 
-                    // Datos del Donante
-                    'customer_name'  => trim($request->input('x_customer_name') . ' ' . $request->input('x_customer_lastname')),
-                    'customer_email' => $request->input('x_customer_email'),
-                    'customer_phone' => $request->input('x_customer_phone'),
+                if (! $this->isPlausibleTransition($donation->status, $status_text)) {
+                    DB::rollBack();
 
-                    // Guardamos el JSON completo por si ePayco cambia parámetros en el futuro
-                    'raw_response'   => $request->all()
-                ]
-            );
+                    return response('OK', 200);
+                }
+            }
+
+            $donation->fill([
+                'ref_payco_hash' => $donation->ref_payco_hash ?? $request->input('x_ref_payco_hash'),
+                'transaction_id' => $x_transaction_id,
+                'amount'         => $x_amount,
+                'currency'       => $x_currency_code,
+                'status'         => $status_text,
+                'description'    => $data['x_description'] ?? null,
+                'bank_name'      => $data['x_bank_name'] ?? null,
+                'receipt_number' => $data['x_approval_code'] ?? null,
+                'ip_address'     => $data['x_ip'] ?? $data['x_customer_ip'] ?? null,
+                'customer_name'  => trim(($data['x_customer_name'] ?? '').' '.($data['x_customer_lastname'] ?? '')),
+                'customer_email' => $data['x_customer_email'] ?? null,
+                'customer_phone' => $data['x_customer_phone'] ?? null,
+                'raw_response'   => $data,
+            ])->save();
 
             DB::commit();
 
-            // Si el pago es exitoso, aquí puedes lanzar un Job para el correo
-            if ($cod_state === 1) {
-                // Mail::to($donation->customer_email)->send(new ThanksForDonation($donation));
-            }
+            Cache::forget("donation-receipt-{$donation->ref_payco_hash}");
 
             return response('OK', 200);
         } catch (\Exception $e) {
@@ -181,5 +199,22 @@ class PaymentController extends Controller
             ]);
             return response('Error', 500);
         }
+    }
+
+    private function statusFrom(array $data): string
+    {
+        $states = [1 => 'Aceptada', 2 => 'Rechazada', 3 => 'Pendiente', 4 => 'Fallida', 6 => 'Reversada'];
+        $name = $data['x_transaction_state'] ?? null;
+
+        return $states[(int) ($data['x_cod_transaction_state'] ?? 0)]
+            ?? (in_array($name, $states, true) ? $name : 'Desconocido');
+    }
+
+    /** Sin confirmación de ePayco, un estado final solo admite repetirse o pasar de aceptado a reversado. */
+    private function isPlausibleTransition(?string $from, string $to): bool
+    {
+        return ! in_array($from, ['Aceptada', 'Rechazada', 'Fallida', 'Reversada'], true)
+            || $from === $to
+            || ($from === 'Aceptada' && $to === 'Reversada');
     }
 }

@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -49,9 +50,19 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /** Serializa los cambios de administradores: dos bajas simultáneas no pueden dejar cero. */
+    public static function withAdminsLocked(callable $callback): mixed
+    {
+        return DB::transaction(function () use ($callback) {
+            static::where('is_admin', true)->lockForUpdate()->get(['id']);
+
+            return $callback();
+        });
+    }
+
     public function isLastAdmin(): bool
     {
-        return $this->is_admin && static::where('is_admin', true)->whereKeyNot($this->getKey())->doesntExist();
+        return $this->is_admin && static::where('is_admin', true)->whereNotNull('email_verified_at')->whereKeyNot($this->getKey())->doesntExist();
     }
 
     /** Página a la que esta cuenta sí puede entrar tras iniciar sesión. */

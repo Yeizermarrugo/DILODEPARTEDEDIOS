@@ -6,10 +6,14 @@ use App\Mail\ContactFormMail;
 use App\Models\ContactMessage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 class ContactController extends Controller
 {
+    private const MAX_MAILS_PER_DAY = 50;
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -22,7 +26,15 @@ class ContactController extends Controller
 
         $msg = ContactMessage::create($data);
 
-        Mail::to('dilodepartededios@gmail.com')->send(new ContactFormMail($msg));
+        // Tope diario: el formulario no puede agotar la cuota que usan los correos de recuperación.
+        // El mensaje ya está guardado y se ve en el panel aunque no se avise.
+        $canNotify = RateLimiter::attempt('contact-mail', self::MAX_MAILS_PER_DAY, fn () => true, 86400);
+
+        if ($canNotify) {
+            defer(fn () => Mail::to('dilodepartededios@gmail.com')->send(new ContactFormMail($msg)));
+        } else {
+            Log::warning('Tope diario de avisos de contacto alcanzado', ['mensaje' => $msg->id]);
+        }
 
         return response()->json(['ok' => true]);
     }
