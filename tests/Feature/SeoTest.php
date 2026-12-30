@@ -140,9 +140,9 @@ class SeoTest extends TestCase
         $this->get('/sitemap.xml')->assertSee(url('/contacto'))->assertSee('2026-01-01T');
     }
 
-    public function test_content_preloads_its_cover_image(): void
+    public function test_content_preloads_a_cover_without_smaller_versions(): void
     {
-        $image = 'https://cdn.example.com/imagenes/portada.webp';
+        $image = 'https://cdn.example.com/imagenes/portada.png';
         $content = $this->content(1, '<h1>PORTADA</h1>', ['imagen' => $image]);
 
         $this->get("/devocional/{$content->id}")
