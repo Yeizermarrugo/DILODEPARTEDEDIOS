@@ -37,6 +37,9 @@ php artisan pint           # Laravel code formatter
 php artisan devocional:notificar-diario      # Send push notification for today's content
 php artisan contenido:publicar-programado    # Publish scheduled hidden content + email notify
 
+# Image versions (_thumb 640px, _medium 960px; see app/Support/ImageVariants.php)
+php artisan images:optimize-backfill --variants-only [--dry-run]   # Only adds missing versions. Without the flag it also replaces non-WebP originals
+
 # Accounts (no public registration)
 php artisan usuario:crear {email} [--nombre=] [--admin]   # Create account + email password link
 php artisan usuario:admin {email} [--quitar]              # Grant/revoke panel access
@@ -325,7 +328,7 @@ Auth routes in `routes/auth.php`; settings routes in `routes/settings.php`.
 |------|---------|-------|
 | `useLike.tsx` | `{ liked, total, loading, toggle }` | Optimistic update; debounced POST 300ms; localStorage cache; type: `'devocional'\|'estudio'\|'ensenanza'` |
 | `useShareUrl.tsx` | `{ loading, copied, sharesCount, share }` | Lazy short URL; Web Share API → clipboard fallback; only counts confirmed shares |
-| `useImagePreload.tsx` | — | Preloads image URLs for smoother UX |
+| `components/useCoverImage.tsx` | `{ src, loaded }` | Content cover: medium version on phones, full elsewhere or if the medium one is missing |
 | `use-appearance.tsx` | theme state | Dark/light/system via cookie |
 | `use-mobile.tsx` | `boolean` | Mobile breakpoint detection |
 | `use-mobile-navigation.ts` | nav state | Mobile nav open/close |

@@ -4,7 +4,7 @@ import PageHead from '@/components/PageHead';
 import { DevocionalDetailsSkeleton } from '@/components/SectionSkeletons';
 import { ShareButton } from '@/components/ShareButton';
 import TextToSpeechButton from '@/components/TextToSpeechButton';
-import { useImagePreload } from '@/components/useImagePreload';
+import { useCoverImage } from '@/components/useCoverImage';
 import PublishedContent from '@/content/PublishedContent';
 import { extractReadingBlocks } from '@/utils/ttsReading';
 import { Link, usePage } from '@inertiajs/react';
@@ -263,7 +263,7 @@ const DevocionalDetailsPage = (props: Props) => {
     const [viewsCount, setViewsCount] = useState(devocional?.views_count ?? 0);
     const [activeBlockIndex, setActiveBlockIndex] = useState<number | null>(null);
     const [pastHero, setPastHero] = useState(false);
-    const imageLoaded = useImagePreload(devocional?.imagen ?? '');
+    const { src: coverSrc, loaded: imageLoaded } = useCoverImage(devocional?.imagen ?? '');
     const readingBlocks = useMemo(() => extractReadingBlocks(devocional?.contenido ?? ''), [devocional?.contenido]);
     const hasLeadingHeading = readingBlocks[0]?.kind === 'heading';
     const bodyIndex = activeBlockIndex === null ? null : activeBlockIndex - (hasLeadingHeading ? 1 : 0);
@@ -361,7 +361,7 @@ const DevocionalDetailsPage = (props: Props) => {
 
             {/* ── Hero ─────────────────────────────────────── */}
             <div className="dd-hero">
-                <div className="dd-hero__bg" style={{ backgroundImage: `url(${devocional.imagen})` }} aria-hidden="true" />
+                <div className="dd-hero__bg" style={{ backgroundImage: `url(${coverSrc})` }} aria-hidden="true" />
                 <div className="dd-hero__overlay" aria-hidden="true" />
             </div>
 

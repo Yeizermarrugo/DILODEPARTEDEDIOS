@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PostImage;
 use App\Rules\ValidImageContent;
+use App\Support\ImageVariants;
 use App\Traits\OptimizesUploadedImages;
 use App\Traits\UsesStoragePrefix;
 use Illuminate\Http\Request;
@@ -34,11 +35,8 @@ class ImageUploadController extends Controller
         }
 
         if ($optimized['extension'] === 'webp') {
-            Storage::disk('s3')->put($this->thumbKeyFor($path), $this->makeThumbnail($optimized['contents'], 640), [
-                'visibility'   => 'public',
-                'CacheControl' => 'public, max-age=31536000, immutable',
-                'ContentType'  => 'image/webp',
-            ]);
+            $this->storeVariant(Storage::disk('s3'), $path, $optimized['contents'], ImageVariants::THUMB);
+            $this->storeVariant(Storage::disk('s3'), $path, $optimized['contents'], ImageVariants::MEDIUM);
         }
 
         $url = Storage::disk('s3')->url($path);
@@ -69,11 +67,7 @@ class ImageUploadController extends Controller
             }
 
             if ($optimized['extension'] === 'webp') {
-                Storage::disk('s3')->put($this->thumbKeyFor($path), $this->makeThumbnail($optimized['contents'], 640), [
-                    'visibility'   => 'public',
-                    'CacheControl' => 'public, max-age=31536000, immutable',
-                    'ContentType'  => 'image/webp',
-                ]);
+                $this->storeVariant(Storage::disk('s3'), $path, $optimized['contents'], ImageVariants::THUMB);
             }
 
             $url = Storage::disk('s3')->url($path);

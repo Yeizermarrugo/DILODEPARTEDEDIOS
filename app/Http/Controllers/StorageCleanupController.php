@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Devocional;
 use App\Models\Ensenanza;
 use App\Models\PostImage;
+use App\Support\ImageVariants;
 use App\Traits\UsesStoragePrefix;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
@@ -142,11 +143,14 @@ class StorageCleanupController extends Controller
             ->filter()
             ->unique();
 
-        // Los thumbnails ("<hash>_thumb.webp") se derivan por convención en el
-        // frontend (ver OptimizesUploadedImages::thumbKeyFor) y nunca se guardan
-        // en BD — hay que marcarlos "en uso" a partir de su full pareado.
+        // Las versiones reducidas ("<hash>_thumb.webp", "<hash>_medium.webp") se
+        // derivan por convención (ver ImageVariants) y nunca se guardan en BD —
+        // hay que marcarlas "en uso" a partir de su full pareado.
         $inUsePaths = $inUsePaths
-            ->merge($inUsePaths->map(fn (string $path) => preg_replace('/\.webp$/i', '_thumb.webp', $path))->filter())
+            ->merge($inUsePaths->flatMap(fn (string $path) => array_map(
+                fn (string $variant) => ImageVariants::path($path, $variant),
+                array_keys(ImageVariants::WIDTHS),
+            ))->filter())
             ->unique()
             ->flip()
             ->toArray();

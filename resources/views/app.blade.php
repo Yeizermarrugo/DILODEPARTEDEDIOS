@@ -70,7 +70,17 @@
 
         {{-- La portada es un fondo CSS: sin esto el navegador la descubre cuando React ya cargó --}}
         @if ($page['component'] === 'DevocionalDetailsPage' && ! empty($page['props']['devocional']['imagen']))
-            <link rel="preload" as="image" href="{{ $page['props']['devocional']['imagen'] }}" fetchpriority="high">
+            @php
+                $cover = $page['props']['devocional']['imagen'];
+                $phoneCover = \App\Support\ImageVariants::path($cover, \App\Support\ImageVariants::MEDIUM);
+            @endphp
+            @if ($phoneCover)
+                {{-- Mismo corte que useCoverImage.tsx: cada pantalla descarga una sola. --}}
+                <link rel="preload" as="image" href="{{ $phoneCover }}" media="(max-width: 480px)" fetchpriority="high">
+                <link rel="preload" as="image" href="{{ $cover }}" media="not all and (max-width: 480px)" fetchpriority="high">
+            @else
+                <link rel="preload" as="image" href="{{ $cover }}" fetchpriority="high">
+            @endif
         @endif
 
         {{-- Fuentes de la cabecera de contacto: si llegan tarde, el texto cambia de alto y la página salta --}}

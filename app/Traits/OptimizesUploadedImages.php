@@ -3,6 +3,8 @@
 namespace App\Traits;
 
 use App\Rules\ValidImageContent;
+use App\Support\ImageVariants;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 
 trait OptimizesUploadedImages
@@ -100,14 +102,14 @@ trait OptimizesUploadedImages
         return $this->encodeWebp($source, $quality);
     }
 
-    /**
-     * Deriva la key S3 del thumbnail a partir de la key del WebP full, ej.
-     * "imagenes/abc.webp" -> "imagenes/abc_thumb.webp". Misma convención
-     * usada al leer en el frontend, sin necesidad de guardar la URL en BD.
-     */
-    protected function thumbKeyFor(string $webpKey): string
+    /** Guarda junto al WebP full una de sus versiones reducidas (ver ImageVariants). */
+    protected function storeVariant(Filesystem $disk, string $webpKey, string $webpContents, string $variant): void
     {
-        return preg_replace('/\.webp$/i', '_thumb.webp', $webpKey);
+        $disk->put(ImageVariants::path($webpKey, $variant), $this->makeThumbnail($webpContents, ImageVariants::WIDTHS[$variant]), [
+            'visibility' => 'public',
+            'CacheControl' => 'public, max-age=31536000, immutable',
+            'ContentType' => 'image/webp',
+        ]);
     }
 
     private function resizeToWidth($source, int $targetWidth, int $width, int $height)

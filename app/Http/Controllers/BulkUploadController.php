@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Rules\ValidImageContent;
+use App\Support\ImageVariants;
 use App\Traits\OptimizesUploadedImages;
 use App\Traits\UsesStoragePrefix;
 use Illuminate\Http\Request;
@@ -52,11 +53,8 @@ class BulkUploadController extends Controller
             ]);
 
             if ($optimized['extension'] === 'webp') {
-                $disk->put($this->thumbKeyFor($path), $this->makeThumbnail($optimized['contents'], 640), [
-                    'visibility' => 'public',
-                    'CacheControl' => 'public, max-age=31536000, immutable',
-                    'ContentType' => 'image/webp',
-                ]);
+                $this->storeVariant($disk, $path, $optimized['contents'], ImageVariants::THUMB);
+                $this->storeVariant($disk, $path, $optimized['contents'], ImageVariants::MEDIUM);
             }
 
             $url     = $disk->url($path);
