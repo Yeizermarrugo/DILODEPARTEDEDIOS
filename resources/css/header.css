@@ -30,6 +30,7 @@
     font-weight: 400;
     color: var(--hdr-blue);
     letter-spacing: 0.02em;
+    line-height: 1.2;
     margin: 0;
 }
 

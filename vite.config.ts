@@ -4,6 +4,10 @@ import laravel from 'laravel-vite-plugin';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
+const VITE_PORT = 5174;
+// Solo con un dominio HTTPS (túnel tipo ngrok): VITE_APP_URL=https://... npm run dev
+const tunnelUrl = process.env.VITE_APP_URL?.startsWith('https://') ? process.env.VITE_APP_URL : undefined;
+
 export default defineConfig(({ isSsrBuild }) => ({
     plugins: [
         laravel({
@@ -37,13 +41,11 @@ export default defineConfig(({ isSsrBuild }) => ({
     },
     server: {
         host: '0.0.0.0',
-        port: 5174,
+        port: VITE_PORT,
         strictPort: true,
         cors: true, // ESTE ES EL SALVAVIDAS
-        origin: process.env.VITE_APP_URL || 'http://localhost:8001',
-        hmr: {
-            host: (process.env.VITE_APP_URL || 'http://localhost:8001').replace('https://', ''),
-            protocol: 'wss',
-        },
+        // Dirección de Vite, no la de Laravel (8001): de aquí carga el navegador el JS y el CSS
+        origin: tunnelUrl ?? `http://localhost:${VITE_PORT}`,
+        hmr: tunnelUrl ? { host: tunnelUrl.replace('https://', ''), protocol: 'wss' } : { host: 'localhost', protocol: 'ws' },
     },
 }));

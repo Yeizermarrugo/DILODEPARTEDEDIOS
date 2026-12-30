@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Vite;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Stevebauman\Location\Facades\Location;
 use Tests\TestCase;
@@ -316,5 +317,24 @@ class SecurityAuditPartTwoTest extends TestCase
         foreach (["object-src 'none'", "base-uri 'self'", "form-action 'self' https://*.epayco.co", "frame-ancestors 'self'"] as $directive) {
             $this->assertStringContainsString($directive, $csp);
         }
+    }
+
+    public function test_csp_allows_the_vite_dev_server_only_in_local(): void
+    {
+        $hotFile = tempnam(sys_get_temp_dir(), 'hot');
+        file_put_contents($hotFile, 'http://localhost:5174');
+        Vite::useHotFile($hotFile);
+
+        try {
+            $production = $this->get('/about')->headers->get('Content-Security-Policy');
+            $this->app['env'] = 'local';
+            $local = $this->get('/about')->headers->get('Content-Security-Policy');
+        } finally {
+            unlink($hotFile);
+        }
+
+        $this->assertStringNotContainsString('localhost:5174', $production);
+        $this->assertMatchesRegularExpression('/script-src [^;]*http:\/\/localhost:5174/', $local);
+        $this->assertMatchesRegularExpression('/connect-src [^;]*ws:\/\/localhost:5174/', $local);
     }
 }

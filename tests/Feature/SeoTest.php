@@ -139,4 +139,29 @@ class SeoTest extends TestCase
         Cache::flush();
         $this->get('/sitemap.xml')->assertSee(url('/contacto'))->assertSee('2026-01-01T');
     }
+
+    public function test_content_preloads_its_cover_image(): void
+    {
+        $image = 'https://cdn.example.com/imagenes/portada.webp';
+        $content = $this->content(1, '<h1>PORTADA</h1>', ['imagen' => $image]);
+
+        $this->get("/devocional/{$content->id}")
+            ->assertOk()
+            ->assertSee('<link rel="preload" as="image" href="'.$image.'" fetchpriority="high">', false);
+    }
+
+    public function test_content_without_cover_does_not_preload_an_image(): void
+    {
+        $content = $this->content(1, '<h1>SIN PORTADA</h1>', ['imagen' => null]);
+
+        $this->get("/devocional/{$content->id}")->assertOk()->assertDontSee('rel="preload" as="image"', false);
+    }
+
+    public function test_contact_page_preloads_the_fonts_of_its_hero(): void
+    {
+        $html = $this->get('/contacto')->assertOk()->content();
+
+        $this->assertSame(3, substr_count($html, 'rel="preload" as="font"'));
+        $this->assertStringNotContainsString('rel="preload" as="font"', $this->get('/about')->content());
+    }
 }

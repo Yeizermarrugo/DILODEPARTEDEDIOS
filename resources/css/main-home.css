@@ -188,9 +188,8 @@
     font-size: clamp(1.2rem, 2.5vw, 1.8rem);
     color: #fff;
     line-height: 1.2;
-    background: none;
-    border: none;
-    padding: 0;
+    display: inline-block;
+    text-decoration: none;
     cursor: pointer;
     text-align: left;
     transition: color 0.2s;
@@ -269,15 +268,17 @@
     font-size: 0.88rem;
     color: #fff;
     line-height: 1.25;
-    background: none;
-    border: none;
-    padding: 0;
+    text-decoration: none;
     cursor: pointer;
     text-align: left;
     flex: 1;
 }
 
-.sp-dev__mini-title h1 {
+.sp-dev__mini-title:hover {
+    color: #fff;
+}
+
+.sp-dev__mini-title .h1 {
     font-size: 0.88rem;
 }
 

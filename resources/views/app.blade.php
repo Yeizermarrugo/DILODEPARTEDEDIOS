@@ -68,6 +68,18 @@
                 fetchpriority="high">
         @endif
 
+        {{-- La portada es un fondo CSS: sin esto el navegador la descubre cuando React ya cargó --}}
+        @if ($page['component'] === 'DevocionalDetailsPage' && ! empty($page['props']['devocional']['imagen']))
+            <link rel="preload" as="image" href="{{ $page['props']['devocional']['imagen'] }}" fetchpriority="high">
+        @endif
+
+        {{-- Fuentes de la cabecera de contacto: si llegan tarde, el texto cambia de alto y la página salta --}}
+        @if ($page['component'] === 'Contacto')
+            @foreach (['cormorant-garamond/files/cormorant-garamond-latin-400-normal', 'cormorant-garamond/files/cormorant-garamond-latin-400-italic', 'instrument-sans/files/instrument-sans-latin-400-normal'] as $font)
+                <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset("node_modules/@fontsource/{$font}.woff2") }}" crossorigin>
+            @endforeach
+        @endif
+
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

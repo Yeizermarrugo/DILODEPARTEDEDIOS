@@ -132,7 +132,7 @@ const CardNew = ({ dev, todasLasCategorias, onClick, buildHref, hideActions = fa
                     <div className="data">
                         <div className="content">
                             <span className="author">{autor}</span>
-                            <h1 className="title"><a href={href} style={{ color: 'inherit', textDecoration: 'none' }}><span>{titulo}</span></a></h1>
+                            <h2 className="title h1"><a href={href} style={{ color: 'inherit', textDecoration: 'none' }}><span>{titulo}</span></a></h2>
                         </div>
                     </div>
 
