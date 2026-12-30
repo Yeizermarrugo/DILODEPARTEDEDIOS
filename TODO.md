@@ -9,15 +9,15 @@ Reglas: rama nueva desde `main` actualizado, con tests, sin commit ni push. Tít
 - [ ] Compartir una publicación por WhatsApp y revisar título, descripción e imagen.
 - [ ] Revisar las descripciones de páginas fijas en `app/Support/Seo.php` (constante `PAGES`).
 
-## Rama 2: estructura y velocidad (SIGUIENTE). Nombre sugerido: `feat/seo-headings-speed`
-- [ ] Un solo `H1` por página, sin cambiar el aspecto (antes: 18 en `/devocionales`, 6 en inicio):
+## Rama 2: estructura y velocidad. Hecha en `feat/seo-headings-speed`, falta revisar y fusionar
+- [x] Un solo `H1` por página, sin cambiar el aspecto (antes: 18 en `/devocionales`, 6 en inicio):
   - Logo en `Header.tsx`: de `h1` a otra etiqueta. Revisar que `main.css` y `header.css` no dependan de `h1`.
   - Tarjetas en `CardNew.tsx`: de `h1.title` a `h2`/`h3`. Revisar los CSS que apunten a `h1`.
   - Inicio: al quitar el `h1` del logo, dejar uno propio que describa el sitio.
-- [ ] Portada más rápida en celular en `DevocionalDetailsPage.tsx` (medido: 3,4 s; meta: menos de 2,5 s). `dd-hero__bg` es fondo CSS y se descubre tarde: precargar la imagen desde `app.blade.php`.
-- [ ] `/contacto`: evitar el salto al cargar (CLS medido 0,116; meta: menos de 0,1).
-- [ ] Enlaces: las filas de estudios (`LibroList.tsx`) abren con `router.visit`, no con `<a href>`. Cambiarlas a enlaces reales y revisar inicio y `/series`.
-- [ ] Comparar capturas antes/después y volver a medir en modo celular lento.
+- [ ] Portada más rápida en celular en `DevocionalDetailsPage.tsx` (medido: 3,4 s; meta: menos de 2,5 s). `dd-hero__bg` es fondo CSS y se descubre tarde: precargar la imagen desde `app.blade.php`. Precarga hecha: en local, de 3,2 s a 2,6 s. Volver a medir en producción.
+- [x] `/contacto`: evitar el salto al cargar (CLS medido 0,116; meta: menos de 0,1).
+- [x] Enlaces: las filas de estudios (`LibroList.tsx`) abren con `router.visit`, no con `<a href>`. Cambiarlas a enlaces reales y revisar inicio y `/series`.
+- [x] Comparar capturas antes/después y volver a medir en modo celular lento.
 
 ## Rama 3: contenido incluido en el HTML
 - [ ] Hoy la página llega vacía y el texto aparece con JavaScript. Google suele leerlo; otros buscadores y asistentes de IA, a menudo no.

@@ -36,6 +36,7 @@ type DevRowProps = {
     idx: number;
     isEven: boolean;
     disabled?: boolean;
+    panelOpen: boolean;
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -277,19 +278,19 @@ export default function EnsenanzaCard({ ensenanza }: Props) {
                             </span>
                         </button>
 
-                        {isOpen && (
-                            <div className="ens-panel">
-                                {devocionales.map((dev, idx) => (
-                                    <DevRow
-                                        key={dev.id}
-                                        dev={dev}
-                                        idx={idx + 1}
-                                        isEven={idx % 2 === 1}
-                                        disabled={!!dev.hidden}
-                                    />
-                                ))}
-                            </div>
-                        )}
+                        {/* Los enlaces están siempre en la página, aunque el panel esté cerrado, para que los buscadores los sigan */}
+                        <div className="ens-panel" hidden={!isOpen}>
+                            {devocionales.map((dev, idx) => (
+                                <DevRow
+                                    key={dev.id}
+                                    dev={dev}
+                                    idx={idx + 1}
+                                    isEven={idx % 2 === 1}
+                                    disabled={!!dev.hidden}
+                                    panelOpen={isOpen}
+                                />
+                            ))}
+                        </div>
                     </>
                 )}
             </div>
@@ -297,7 +298,7 @@ export default function EnsenanzaCard({ ensenanza }: Props) {
     );
 }
 
-function DevRow({ dev, idx, isEven, disabled = false }: DevRowProps) {
+function DevRow({ dev, idx, isEven, disabled = false, panelOpen }: DevRowProps) {
     const [open, setOpen] = useState(false);
 
     if (disabled) {
@@ -329,7 +330,7 @@ function DevRow({ dev, idx, isEven, disabled = false }: DevRowProps) {
                         {dev.views_count ?? 0}
                     </span>
                     <span className="dev-row__like" onClick={(e) => e.stopPropagation()}>
-                        <LikeButton type="ensenanza" id={dev.id} variant="default" />
+                        {panelOpen && <LikeButton type="ensenanza" id={dev.id} variant="default" />}
                     </span>
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
                         style={{ transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'rotate(0)', flexShrink: 0 }}>
@@ -338,28 +339,26 @@ function DevRow({ dev, idx, isEven, disabled = false }: DevRowProps) {
                 </div>
             </button>
 
-            {open && (
-                <div className="dev-row__actions">
-                    <a href={`/series/${dev.id}`} className="dev-action dev-action--primary">
-                        <BookOpen size={12} /> Leer
+            <div className="dev-row__actions" hidden={!open}>
+                <a href={`/series/${dev.id}`} className="dev-action dev-action--primary">
+                    <BookOpen size={12} /> Leer
+                </a>
+                {dev.pdf && (
+                    <a href={dev.pdf} target="_blank" rel="noopener noreferrer" className="dev-action dev-action--pdf">
+                        <FileText size={12} /> PDF
                     </a>
-                    {dev.pdf && (
-                        <a href={dev.pdf} target="_blank" rel="noopener noreferrer" className="dev-action dev-action--pdf">
-                            <FileText size={12} /> PDF
-                        </a>
-                    )}
-                    {dev.instagram && (
-                        <a href={dev.instagram} target="_blank" rel="noopener noreferrer" className="dev-action dev-action--reducido">
-                            <NotebookText size={12} /> Reducido
-                        </a>
-                    )}
-                    {dev.tiktok && (
-                        <a href={dev.tiktok} target="_blank" rel="noopener noreferrer" className="dev-action dev-action--reel">
-                            <Video size={12} /> Reels
-                        </a>
-                    )}
-                </div>
-            )}
+                )}
+                {dev.instagram && (
+                    <a href={dev.instagram} target="_blank" rel="noopener noreferrer" className="dev-action dev-action--reducido">
+                        <NotebookText size={12} /> Reducido
+                    </a>
+                )}
+                {dev.tiktok && (
+                    <a href={dev.tiktok} target="_blank" rel="noopener noreferrer" className="dev-action dev-action--reel">
+                        <Video size={12} /> Reels
+                    </a>
+                )}
+            </div>
         </div>
     );
 }

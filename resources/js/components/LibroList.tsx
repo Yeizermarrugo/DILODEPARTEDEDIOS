@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Eye } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import LikeButton from './LikeButton';
@@ -229,79 +229,71 @@ export default function LibroList({ searchTerm, onLoad }: Props) {
                             </span>
                         </button>
 
-                        {isOpen && (
-                            <div className="est-book__items">
-                                {items.map((libro, libroIdx) => {
-                                    const titulo = getH1(libro.contenido);
-                                    const subtitulo = getH2(libro.contenido);
-                                    return (
-                                        <div
-                                            key={libro.id}
-                                            role="link"
-                                            tabIndex={0}
-                                            onClick={() => router.visit(`/estudio-biblico/${libro.id}`)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' || e.key === ' ') router.visit(`/estudio-biblico/${libro.id}`);
-                                            }}
-                                            className="est-item"
-                                            style={{
-                                                animationDelay: `${libroIdx * 25}ms`,
-                                                cursor: 'pointer',
-                                                textDecoration: 'none',
-                                                display: 'flex',
-                                                color: 'inherit',
-                                            }}
-                                        >
-                                            <span className="est-item__num">{String(libroIdx + 1).padStart(2, '0')}</span>
+                        {/* Los enlaces están siempre en la página, aunque el libro esté cerrado, para que los buscadores los sigan */}
+                        <div className="est-book__items" hidden={!isOpen}>
+                            {items.map((libro, libroIdx) => {
+                                const titulo = getH1(libro.contenido);
+                                const subtitulo = getH2(libro.contenido);
+                                return (
+                                    <div
+                                        key={libro.id}
+                                        className="est-item"
+                                        style={{ animationDelay: `${libroIdx * 25}ms` }}
+                                    >
+                                        <span className="est-item__num">{String(libroIdx + 1).padStart(2, '0')}</span>
 
-                                            <span className="est-item__body">
-                                                <span className="est-item__title">{titulo}</span>
-                                                {subtitulo && (
-                                                    <span className="est-item__sub">
-                                                        <span className="est-item__dash">–</span>
-                                                        {subtitulo}
+                                        <Link href={`/estudio-biblico/${libro.id}`} className="est-item__body est-item__link">
+                                            <span className="est-item__title">{titulo}</span>
+                                            {subtitulo && (
+                                                <span className="est-item__sub">
+                                                    <span className="est-item__dash">–</span>
+                                                    {subtitulo}
+                                                </span>
+                                            )}
+                                        </Link>
+
+                                        {/* Vistas + Compartir + Like — los botones quedan por encima del enlace de la fila */}
+                                        <span className="est-item__meta">
+                                            <span className="est-item__views">
+                                                <Eye size={12} />
+                                                {libro.views_count ?? 0}
+                                            </span>
+                                            {/* Solo con el libro abierto: cada botón consulta sus likes al montarse */}
+                                            {isOpen && (
+                                                <>
+                                                    <span className="est-item__control" style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                                        <ShareButton
+                                                            type="estudio"
+                                                            id={libro.id}
+                                                            sharesCount={libro.shares_count ?? 0}
+                                                            variant="compact"
+                                                            showCount
+                                                        />
                                                     </span>
-                                                )}
-                                            </span>
+                                                    <span className="est-item__control">
+                                                        <LikeButton type="estudio" id={libro.id} variant="default" />
+                                                    </span>
+                                                </>
+                                            )}
+                                        </span>
 
-                                            {/* Vistas + Compartir + Like — stopPropagation evita navegar al link */}
-                                            <span className="est-item__meta">
-                                                <span className="est-item__views">
-                                                    <Eye size={12} />
-                                                    {libro.views_count ?? 0}
-                                                </span>
-                                                <span onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                                    <ShareButton
-                                                        type="estudio"
-                                                        id={libro.id}
-                                                        sharesCount={libro.shares_count ?? 0}
-                                                        variant="compact"
-                                                        showCount
-                                                    />
-                                                </span>
-                                                <span onClick={(e) => e.stopPropagation()}>
-                                                    <LikeButton type="estudio" id={libro.id} variant="default" />
-                                                </span>
-                                            </span>
-
-                                            <span className="est-item__arrow">
-                                                <svg
-                                                    viewBox="0 0 24 24"
-                                                    width={12}
-                                                    height={12}
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth={2}
-                                                    strokeLinecap="round"
-                                                >
-                                                    <path d="M9 18l6-6-6-6" />
-                                                </svg>
-                                            </span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        )}
+                                        <span className="est-item__arrow">
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                width={12}
+                                                height={12}
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth={2}
+                                                strokeLinecap="round"
+                                            >
+                                                <path d="M9 18l6-6-6-6" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                        </div>
                     </div>
                 );
             })}

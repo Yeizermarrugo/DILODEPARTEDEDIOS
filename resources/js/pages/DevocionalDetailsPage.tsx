@@ -366,7 +366,7 @@ const DevocionalDetailsPage = (props: Props) => {
             </div>
 
             {/* Title fixed in viewport — content scrolls over it for "hide behind" illusion */}
-            <div className="dd-hero__title-wrapper" aria-hidden="true">
+            <div className="dd-hero__title-wrapper">
                 <h1 className="dd-hero__title">{h1Text}</h1>
             </div>
 

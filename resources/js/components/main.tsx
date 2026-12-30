@@ -6,7 +6,7 @@ import { toThumbSrc } from '@/lib/imageThumb';
 import axios from 'axios';
 import DOMPurify from 'dompurify';
 import { Eye } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import '../../css/devocionalDetails.css';
 import '../../css/main-home.css';
 import { csrfHeaders } from '@/lib/csrf';
@@ -49,7 +49,8 @@ function obtenerPrimerEtiqueta(html: string): string {
 }
 
 function TituloDevocional({ contenido }: { contenido: string }) {
-    const titulo = obtenerPrimerEtiqueta(contenido);
+    // La página ya tiene su H1; la clase "h1" de Bootstrap conserva el tamaño
+    const titulo = obtenerPrimerEtiqueta(contenido).replace(/^<h1\b/i, '<h3 class="h1"').replace(/<\/h1>$/i, '</h3>');
     const safe = typeof window !== 'undefined' ? DOMPurify.sanitize(titulo) : titulo;
     return <span dangerouslySetInnerHTML={{ __html: safe }} style={{ textTransform: 'uppercase' }} />;
 }
@@ -169,6 +170,22 @@ const IconYTExternal = () => (
     </svg>
 );
 
+/** Enlace real a la publicación: el clic normal abre el modal; Ctrl/Cmd/Shift + clic, la página. */
+function EnlaceDevocional({ devocional, className, onOpen }: { devocional: Devocional; className: string; onOpen: (d: Devocional) => void }) {
+    const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+        e.stopPropagation();
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        onOpen(devocional);
+    };
+
+    return (
+        <a href={`/devocional/${devocional.id}`} className={className} onClick={handleClick} onKeyDown={(e) => e.stopPropagation()}>
+            <TituloDevocional contenido={devocional.contenido} />
+        </a>
+    );
+}
+
 // ─── Sección 1: Devocionales ──────────────────────────────────────────────────
 
 interface DevSectionProps {
@@ -234,15 +251,7 @@ function DevSection({ devocionales, onOpen }: DevSectionProps) {
                         <div className="sp-dev__featured-content">
                             {isToday(featured?.created_at) && <span className="sp-dev__featured-badge">Hoy</span>}
                             <div className="sp-dev__featured-date">{formatDate(featured?.created_at)}</div>
-                            <button
-                                className="sp-dev__featured-title"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (featured) onOpen(featured);
-                                }}
-                            >
-                                <TituloDevocional contenido={featured?.contenido ?? ''} />
-                            </button>
+                            {featured && <EnlaceDevocional devocional={featured} className="sp-dev__featured-title" onOpen={onOpen} />}
                         </div>
                     </div>
 
@@ -273,15 +282,7 @@ function DevSection({ devocionales, onOpen }: DevSectionProps) {
                                 <div className="sp-dev__mini-overlay" />
                                 <span className="sp-dev__mini-num">{String(dev.indexOf(d) + 1).padStart(2, '0')}</span>
                                 <div className="sp-dev__mini-content">
-                                    <button
-                                        className="sp-dev__mini-title"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onOpen(d);
-                                        }}
-                                    >
-                                        <TituloDevocional contenido={d.contenido} />
-                                    </button>
+                                    <EnlaceDevocional devocional={d} className="sp-dev__mini-title" onOpen={onOpen} />
                                     <span className="sp-dev__mini-date">{formatDate(d.created_at)}</span>
                                 </div>
                             </div>
@@ -759,7 +760,7 @@ function DevocionalModal({ devocional, onClose, onViewRecorded }: ModalProps) {
                         <div className="sp-modal-dev__hero-fallback" />
                     )}
                     <div className="sp-modal-dev__hero-overlay" />
-                    <h1 className="sp-modal-dev__title">{title}</h1>
+                    <h2 className="sp-modal-dev__title">{title}</h2>
                 </div>
 
                 <div className="sp-modal-dev__body">
@@ -877,6 +878,7 @@ export default function MainContent() {
 
     return (
         <main className="sp-home">
+            <h1 className="visually-hidden">Dilo de parte de Dios: devocionales, estudios bíblicos y series cristianas</h1>
             <ChristmasBanner />
             <DevSection devocionales={devocionales} onOpen={abrirModal} />
             <CarouselSection />
