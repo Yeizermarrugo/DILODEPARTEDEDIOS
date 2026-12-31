@@ -12,6 +12,9 @@ class Seo
 
     private const DEFAULT_DESCRIPTION = 'Plataforma de recursos cristianos para conectar con Dios a través de estudios bíblicos, series temáticas y herramientas de crecimiento espiritual.';
 
+    /** Search results cut longer titles. */
+    private const TITLE_LIMIT = 60;
+
     private const DESCRIPTION_LIMIT = 155;
 
     private const MIN_DESCRIPTION = 70;
@@ -61,7 +64,7 @@ class Seo
         $description = self::description((string) $content->contenido);
 
         return [
-            'title' => $heading.' | '.self::sectionLabel($content),
+            'title' => self::title($content, $heading),
             'description' => $description,
             'image' => $content->imagen ?: null,
             'type' => 'article',
@@ -96,6 +99,14 @@ class Seo
         preg_match_all("/<{$tag}[^>]*>(.*?)<\/{$tag}>/is", $html, $matches);
 
         return collect($matches[1])->map(self::plainText(...))->first(fn ($text) => $text !== '') ?? '';
+    }
+
+    /** The section is dropped when it does not fit; the heading is never cut. */
+    private static function title(Devocional $content, string $heading): string
+    {
+        $title = $heading.' | '.self::sectionLabel($content);
+
+        return mb_strlen($title) <= self::TITLE_LIMIT ? $title : $heading;
     }
 
     private static function sectionLabel(Devocional $content): string
@@ -138,6 +149,8 @@ class Seo
             'description' => $description,
             'image' => $content->imagen ?: null,
             'datePublished' => $content->created_at?->toAtomString(),
+            // Scheduled content is last edited before its publication date
+            'dateModified' => $content->updated_at?->max($content->created_at)->toAtomString(),
             'author' => $content->autor ? ['@type' => 'Person', 'name' => $content->autor] : self::publisher(),
             'publisher' => self::publisher(),
             'mainEntityOfPage' => $url,

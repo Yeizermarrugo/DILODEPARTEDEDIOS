@@ -11,6 +11,9 @@ class InitialHtmlTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** An almost empty page is reported by search tools as having too little text. */
+    private const MIN_WORDS = 80;
+
     private function content(int $type, string $html, array $extra = []): Devocional
     {
         return Devocional::factory()->create(['is_devocional' => $type, 'contenido' => $html, ...$extra]);
@@ -20,6 +23,13 @@ class InitialHtmlTest extends TestCase
     private function visibleHtml(string $url): string
     {
         return preg_replace('/ data-page="[^"]*"/', '', $this->get($url)->assertOk()->content());
+    }
+
+    private function withoutJavaScript(string $url): string
+    {
+        preg_match('/<noscript>(.*?)<\/noscript>/s', $this->visibleHtml($url), $match);
+
+        return $match[1] ?? '';
     }
 
     public function test_content_page_includes_its_text_author_and_date(): void
@@ -105,8 +115,41 @@ class InitialHtmlTest extends TestCase
         $this->get("/devocional/{$content->id}")->assertNotFound()->assertDontSee('Secreto');
     }
 
-    public function test_other_pages_keep_the_empty_root(): void
+    public function test_static_pages_include_their_text_and_the_menu_without_javascript(): void
     {
-        $this->get('/about')->assertOk()->assertDontSee('<noscript>', false)->assertDontSee('data-initial-content', false);
+        $pages = [
+            '/' => 'Dilo de parte de Dios: devocionales, estudios bíblicos y series cristianas',
+            '/about' => 'Dilo de Parte de Dios',
+            '/podcast' => 'PodCAF',
+            '/recursos' => 'Recursos que transforman tu vida espiritual',
+            '/obras' => 'Llamados a servir con amor',
+            '/contacto' => '¿Cómo podemos ayudarte?',
+            '/content-usage' => 'Términos y Privacidad',
+        ];
+
+        foreach ($pages as $url => $heading) {
+            $html = $this->withoutJavaScript($url);
+
+            $this->assertStringContainsString("<h1>{$heading}</h1>", $html);
+            $this->assertSame(1, substr_count($html, '<h1'), $url);
+            $this->assertGreaterThan(self::MIN_WORDS, count(preg_split('/\s+/u', trim(strip_tags($html)))), $url);
+            foreach (array_keys($pages) as $target) {
+                $this->assertStringContainsString("<a href=\"{$target}\">", $html, "{$url} -> {$target}");
+            }
+        }
+    }
+
+    public function test_content_and_list_pages_link_to_the_static_pages(): void
+    {
+        $content = $this->content(1, '<h1>FE</h1><p>Texto</p>');
+
+        foreach (["/devocional/{$content->id}", '/devocionales', '/estudios', '/series'] as $url) {
+            $this->assertStringContainsString('<a href="/about">', $this->withoutJavaScript($url), $url);
+        }
+    }
+
+    public function test_private_pages_have_no_initial_html(): void
+    {
+        $this->get('/login')->assertOk()->assertDontSee('<noscript>', false);
     }
 }

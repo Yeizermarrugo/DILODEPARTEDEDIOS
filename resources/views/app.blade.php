@@ -128,10 +128,19 @@
         <div id="app" data-page="{{ json_encode($page) }}">@include('initial.article', \App\Support\InitialHtml::article($page['props']))</div>
     @else
         @inertia
-        @if ($lists = \App\Support\InitialHtml::lists($page['component']))
-            @include('initial.lists', ['lists' => $lists, 'title' => $meta['title']])
-        @endif
     @endif
+
+    {{-- Menú y texto para lectores sin JavaScript (buscadores, asistentes de IA) --}}
+    @unless ($isPrivate)
+        <noscript>
+            @include('initial.nav')
+            @if ($lists = \App\Support\InitialHtml::lists($page['component']))
+                @include('initial.lists', ['lists' => $lists, 'title' => $meta['title']])
+            @else
+                @includeIf("initial.pages.{$page['component']}")
+            @endif
+        </noscript>
+    @endunless
 </body>
 
 </html>
