@@ -20,12 +20,11 @@ Reglas: rama nueva desde `main` actualizado, con tests, sin commit ni push. Tít
 - [x] Enlaces: las filas de estudios (`LibroList.tsx`) abren con `router.visit`, no con `<a href>`. Cambiarlas a enlaces reales y revisar inicio y `/series`.
 - [x] Comparar capturas antes/después y volver a medir en modo celular lento.
 
-## Rama 3: contenido incluido en el HTML
-- [ ] Hoy la página llega vacía y el texto aparece con JavaScript. Google suele leerlo; otros buscadores y asistentes de IA, a menudo no.
-- [ ] Decidir antes de programar:
-  - SSR de Inertia: completo, pero necesita un proceso Node; medir memoria y coste en Laravel Cloud (ver sección de costos).
-  - Alternativa ligera: que Laravel incluya título y texto de la publicación en el HTML inicial.
-- [ ] Si se elige SSR: `INERTIA_SSR_ENABLED` está apagado por defecto y `ssr.tsx` necesita revisión.
+## Rama 3: contenido incluido en el HTML. Hecha en `feat/seo-html-content`, falta revisar y fusionar
+- [x] Decidido: opción ligera, sin SSR ni proceso Node.
+- [x] Devocional, estudio y episodio: título, texto, autor, fecha y enlaces anterior/siguiente en el HTML inicial (`app/Support/InitialHtml.php`).
+- [x] `/devocionales`, `/estudios` y `/series`: enlaces a todo lo visible dentro de `<noscript>`.
+- [ ] Tras publicar: medir un devocional en PageSpeed (móvil) y, en Search Console, «Inspección de URLs».
 
 ## Defecto suelto
 - [ ] `Edit.tsx:76`: el enlace de un episodio usa `ensenanza_id`; la ruta `/series/{id}` espera el id del episodio. Comprobar y corregir a `dev.id`.

@@ -123,7 +123,15 @@
         <script src="https://analytics.ahrefs.com/analytics.js" data-key="tH+o+/Cdpn18Efh2crVnhQ" async></script>
     @endunless
 
-    @inertia
+    @if ($page['component'] === 'DevocionalDetailsPage')
+        {{-- Igual que @inertia, pero con el contenido dentro --}}
+        <div id="app" data-page="{{ json_encode($page) }}">@include('initial.article', \App\Support\InitialHtml::article($page['props']))</div>
+    @else
+        @inertia
+        @if ($lists = \App\Support\InitialHtml::lists($page['component']))
+            @include('initial.lists', ['lists' => $lists, 'title' => $meta['title']])
+        @endif
+    @endif
 </body>
 
 </html>

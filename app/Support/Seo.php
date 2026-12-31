@@ -76,7 +76,7 @@ class Seo
      * Studies and series keep the passage or series name in <h1> and the real title in <h2>;
      * devotionals only have <h1>.
      */
-    private static function heading(Devocional $content): string
+    public static function heading(Devocional $content): string
     {
         $h1 = self::firstHeading('h1', (string) $content->contenido);
         $h2 = self::firstHeading('h2', (string) $content->contenido);
@@ -91,7 +91,7 @@ class Seo
         return $heading === '' ? self::BRAND : mb_strtoupper($heading);
     }
 
-    private static function firstHeading(string $tag, string $html): string
+    public static function firstHeading(string $tag, string $html): string
     {
         preg_match_all("/<{$tag}[^>]*>(.*?)<\/{$tag}>/is", $html, $matches);
 
