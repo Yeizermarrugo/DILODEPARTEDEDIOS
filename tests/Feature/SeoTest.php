@@ -55,6 +55,29 @@ class SeoTest extends TestCase
         $this->assertSame('LA RAÍZ QUE DEBES CAMBIAR | Devocional', $this->title($this->get("/devocional/{$content->id}")->content()));
     }
 
+    public function test_long_titles_drop_the_section_but_keep_the_whole_heading(): void
+    {
+        $heading = 'CUANDO DIOS GUARDA SILENCIO TAMBIÉN ESTÁ OBRANDO EN TI';
+        $content = $this->content(1, "<h1>{$heading}</h1>");
+
+        $this->assertSame($heading, $this->title($this->get("/devocional/{$content->id}")->content()));
+    }
+
+    public function test_article_data_includes_the_modified_date_never_before_publication(): void
+    {
+        $edited = $this->content(1, '<h1>FE</h1>', ['created_at' => '2026-01-01 08:00:00']);
+        $scheduled = $this->content(1, '<h1>FE</h1>', ['created_at' => '2026-03-01 08:00:00']);
+        Devocional::whereKey([$edited->id, $scheduled->id])->toBase()->update(['updated_at' => '2026-02-01 08:00:00']);
+
+        $dates = fn (Devocional $content): array => array_map(
+            fn (string $key) => substr($this->schemas($this->get("/devocional/{$content->id}")->content())[0][$key], 0, 10),
+            ['datePublished', 'dateModified'],
+        );
+
+        $this->assertSame(['2026-01-01', '2026-02-01'], $dates($edited));
+        $this->assertSame(['2026-03-01', '2026-03-01'], $dates($scheduled));
+    }
+
     public function test_description_is_clean_text_without_the_heading(): void
     {
         $content = $this->content(1, '<h1>T&Iacute;TULO</h1>');
