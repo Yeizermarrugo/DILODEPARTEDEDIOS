@@ -249,6 +249,9 @@ const SeriesNavigation = ({ nav }: { nav: SeriesNav }) => {
     );
 };
 
+/** El servidor ya envió el texto (initial/article.blade.php): pasar por el esqueleto lo haría parpadear. */
+const hasInitialContent = (): boolean => document.querySelector('[data-initial-content]') !== null;
+
 const DevocionalDetailsPage = (props: Props) => {
     const page = usePage().props as Record<string, unknown>;
     const devocional = props.devocional ?? (page.devocional as Devocional | undefined);
@@ -259,7 +262,7 @@ const DevocionalDetailsPage = (props: Props) => {
     const nav = props.nav ?? (page.nav as StudyNav | undefined | null) ?? null;
     const seriesNav = props.series_nav ?? (page.series_nav as SeriesNav | undefined | null) ?? null;
 
-    const [loading, setLoading] = useState(typeof window !== 'undefined');
+    const [loading, setLoading] = useState(() => typeof window !== 'undefined' && !hasInitialContent());
     const [viewsCount, setViewsCount] = useState(devocional?.views_count ?? 0);
     const [activeBlockIndex, setActiveBlockIndex] = useState<number | null>(null);
     const [pastHero, setPastHero] = useState(false);
